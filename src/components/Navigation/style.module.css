@@ -1,111 +1,146 @@
-.nav {
-  background: rgba(18, 15, 49, 0.6);
-  border-bottom: 1px solid rgba(90, 74, 244, 0.3);
+.bar {
   position: sticky;
   top: 0;
-  z-index: 100;
-  backdrop-filter: blur(10px);
+  z-index: 50;
+  height: var(--nav-h);
+  background: rgb(13 12 11 / 0.82);
+  backdrop-filter: saturate(140%) blur(14px);
+  -webkit-backdrop-filter: saturate(140%) blur(14px);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-.container {
-  max-width: 1200px;
+.inner {
+  max-width: var(--container);
+  height: 100%;
   margin: 0 auto;
-  padding: 0 1rem;
+  padding: 0 var(--gutter);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 65px;
+  gap: var(--space-6);
 }
 
-.logo {
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: #ffffff;
-  text-decoration: none;
-  display: flex;
+.wordmark {
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  transition: all 0.3s ease;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variation-settings: "opsz" 72, "SOFT" 50;
+  color: var(--text-1);
 }
 
-.logoIcon {
-  width: 1em;
-  height: 1em;
-}
-
-.logoText {
-  display: inline-block;
-}
-
-.logo:hover {
-  transform: scale(1.05);
+/* A marquee bulb: the one decorative brand element */
+.mark {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 14px rgb(242 179 61 / 0.55);
 }
 
 .links {
   display: flex;
+  align-items: center;
+  gap: var(--space-1);
   list-style: none;
-  margin: 0;
-  padding: 0;
-  gap: 0;
 }
 
 .link {
-  padding: 0 1.5rem;
-  height: 65px;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  text-decoration: none;
-  color: var(--color-grey-300);
-  font-weight: 600;
-  font-size: 0.95rem;
-  border-bottom: 3px solid transparent;
-  transition: all 0.3s ease;
   position: relative;
-}
-
-.linkIcon {
-  width: 1em;
-  height: 1em;
-}
-
-.linkText {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-md);
+  font-weight: 500;
+  color: var(--text-2);
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
 
 .link:hover {
-  color: #7b6ef7;
-  background: rgba(123, 110, 247, 0.12);
+  color: var(--text-1);
+  background: var(--hover);
 }
 
-.link.active {
-  color: #ffffff;
-  border-bottom-color: #ffffff;
+.icon {
+  font-size: 1.125rem;
+  flex-shrink: 0;
 }
 
-@media (max-width: 768px) {
-  .container {
-    height: 60px;
+.active {
+  color: var(--text-1);
+}
+
+.active::after {
+  content: "";
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: -12px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.active .icon {
+  color: var(--accent);
+}
+
+/* Mobile: the same list becomes a labelled bottom tab bar */
+@media (max-width: 767px) {
+  .bar {
+    height: 56px;
+  }
+
+  .wordmark {
+    font-size: 1.25rem;
+  }
+
+  .links {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    height: calc(var(--tabbar-h) + var(--safe-bottom));
+    padding: 0 var(--space-2) var(--safe-bottom);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    background: rgb(19 18 16 / 0.94);
+    backdrop-filter: saturate(140%) blur(16px);
+    -webkit-backdrop-filter: saturate(140%) blur(16px);
+    border-top: 1px solid var(--border);
   }
 
   .link {
-    padding: 0 1rem;
-    font-size: 0.85rem;
+    height: var(--tabbar-h);
+    width: 100%;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 0;
+    font-size: 0.6875rem;
+    letter-spacing: 0.01em;
   }
 
-  .logoText {
-    display: none;
+  .link:hover {
+    background: transparent;
   }
 
-  .linkText {
-    display: none;
+  .icon {
+    font-size: 1.375rem;
   }
 
-  .logo {
-    font-size: 1.2rem;
-  }
-
-  .link {
-    padding: 0 0.9rem;
+  .active::after {
+    top: 0;
+    bottom: auto;
+    left: 30%;
+    right: 30%;
   }
 }

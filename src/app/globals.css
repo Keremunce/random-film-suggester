@@ -1,203 +1,371 @@
+/* ==========================================================================
+   Matinee design tokens
+   Warm graphite surfaces (a dark auditorium, not pure black) with a single
+   marquee-amber accent. Artwork carries the colour; the UI stays quiet.
+   ========================================================================== */
 :root {
-  /* Primary */
-  --color-primary-50: #fff8e6;
-  --color-primary-100: #ffefc1;
-  --color-primary-200: #ffe29a;
-  --color-primary-300: #ffd066;
-  --color-primary-400: #ffbf3b;
-  --color-primary-500: #f5a524;
-  --color-primary-600: #d1841c;
-  --color-primary-700: #a36314;
-  --color-primary-800: #70420c;
-  --color-primary-900: #3d2306;
+  color-scheme: dark;
 
-  /* Secondary */
-  --color-secondary-50: #e7f5ff;
-  --color-secondary-100: #cfe9ff;
-  --color-secondary-200: #a1d4ff;
-  --color-secondary-300: #73bfff;
-  --color-secondary-400: #45aaff;
-  --color-secondary-500: #1f8cff;
-  --color-secondary-600: #1870cc;
-  --color-secondary-700: #125499;
-  --color-secondary-800: #0c3966;
-  --color-secondary-900: #061d33;
+  /* Surfaces — each step is a small, warm tonal lift */
+  --bg: #0d0c0b;
+  --bg-raised: #131210;
+  --surface-1: #1a1816;
+  --surface-2: #221f1c;
+  --surface-3: #2c2824;
 
-  /* Tertiary */
-  --color-tertiary-50: #ffe9ec;
-  --color-tertiary-100: #ffd3da;
-  --color-tertiary-200: #ffadb9;
-  --color-tertiary-300: #ff8799;
-  --color-tertiary-400: #ff6178;
-  --color-tertiary-500: #ff3b58;
-  --color-tertiary-600: #cc2f46;
-  --color-tertiary-700: #992335;
-  --color-tertiary-800: #661723;
-  --color-tertiary-900: #330b12;
+  /* Text — all pass WCAG AA on --bg and --surface-1 */
+  --text-1: #f4efe8; /* 17.3:1 on --bg */
+  --text-2: #bdb5aa; /* 9.6:1 */
+  --text-3: #8f877c; /* 5.3:1 — metadata only */
+  --text-disabled: #625b53;
 
-  /* Success */
-  --color-success-50: #e1f9f2;
-  --color-success-100: #cdf5e9;
-  --color-success-200: #9bebd3;
-  --color-success-300: #69e2bd;
-  --color-success-400: #37d8a7;
-  --color-success-500: #05ce91;
-  --color-success-600: #04a574;
-  --color-success-700: #037c57;
-  --color-success-800: #02523a;
-  --color-success-900: #01291d;
+  /* Lines */
+  --border-subtle: rgb(255 244 230 / 0.07);
+  --border: rgb(255 244 230 / 0.12);
+  --border-strong: rgb(255 244 230 / 0.22);
 
-  /* Error */
-  --color-error-50: #ffecec;
-  --color-error-100: #ffdfdf;
-  --color-error-200: #ffc0c0;
-  --color-error-300: #ffa0a0;
-  --color-error-400: #ff8181;
-  --color-error-500: #ff6161;
-  --color-error-600: #cc4e4e;
-  --color-error-700: #993a3a;
-  --color-error-800: #662727;
-  --color-error-900: #331313;
+  /* Brand accent: marquee amber (10.6:1 on --bg). Dark ink on top of it. */
+  --accent: #f2b33d;
+  --accent-hover: #f7c45e;
+  --accent-pressed: #d99a26;
+  --accent-soft: rgb(242 179 61 / 0.14);
+  --accent-line: rgb(242 179 61 / 0.42);
+  --on-accent: #1a1206;
 
-  /* Warning */
-  --color-warning-50: #fff5e9;
-  --color-warning-100: #ffefdb;
-  --color-warning-200: #ffdeb6;
-  --color-warning-300: #ffce92;
-  --color-warning-400: #ffbd6d;
-  --color-warning-500: #ffad49;
-  --color-warning-600: #cc8a3a;
-  --color-warning-700: #99682c;
-  --color-warning-800: #66451d;
-  --color-warning-900: #33230f;
+  /* Status */
+  --success: #5cc98f;
+  --success-soft: rgb(92 201 143 / 0.14);
+  --warning: #f0a04b;
+  --warning-soft: rgb(240 160 75 / 0.14);
+  --error: #f2705e;
+  --error-soft: rgb(242 112 94 / 0.14);
 
-  /* Grey */
-  --color-grey-50: #ebeef5;
-  --color-grey-100: #c3c8d4;
-  --color-grey-200: #a8aebf;
-  --color-grey-300: #8e95a9;
-  --color-grey-400: #767e94;
-  --color-grey-500: #61697f;
-  --color-grey-600: #475069;
-  --color-grey-700: #323b54;
-  --color-grey-800: #20283e;
-  --color-grey-900: #121829;
+  /* Interaction */
+  --hover: rgb(255 244 230 / 0.06);
+  --pressed: rgb(255 244 230 / 0.1);
+  --selected: rgb(242 179 61 / 0.16);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent-hover);
 
-  /* Black */
-  --color-black-10: #0000001a;
-  --color-black-20: #00000033;
-  --color-black-30: #0000004d;
-  --color-black-40: #00000066;
-  --color-black-50: #00000080;
-  --color-black-65: #000000a6;
-  --color-black-75: #000000bf;
-  --color-black-100: #000000;
+  /* Overlays & scrims */
+  --overlay: rgb(8 7 6 / 0.74);
+  --scrim-bottom: linear-gradient(180deg, rgb(13 12 11 / 0) 0%, rgb(13 12 11 / 0.72) 55%, var(--bg) 100%);
+  --scrim-left: linear-gradient(90deg, var(--bg) 0%, rgb(13 12 11 / 0.86) 32%, rgb(13 12 11 / 0.2) 70%, rgb(13 12 11 / 0) 100%);
+  --scrim-poster: linear-gradient(180deg, rgb(0 0 0 / 0) 45%, rgb(0 0 0 / 0.78) 100%);
 
-  /* White */
-  --color-white: #ffffff;
+  /* Typography */
+  --font-sans: var(--font-inter), ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+
+  --text-xs: 0.75rem;   /* 12 — labels, badges */
+  --text-sm: 0.8125rem; /* 13 — metadata */
+  --text-md: 0.9375rem; /* 15 — UI controls, body small */
+  --text-base: 1rem;    /* 16 — body */
+  --text-lg: 1.125rem;  /* 18 — card titles in hero contexts */
+  --text-xl: 1.375rem;  /* 22 — section headings */
+  --text-2xl: clamp(1.625rem, 1.3rem + 1.2vw, 2.125rem); /* page titles */
+  --text-display: clamp(2.25rem, 1.5rem + 3vw, 4rem);     /* hero titles */
+
+  --leading-tight: 1.12;
+  --leading-snug: 1.3;
+  --leading-body: 1.6;
+  --tracking-label: 0.08em;
+
+  /* Spacing (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Shape — restrained radii; posters stay almost square-cornered */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 8px 24px rgb(0 0 0 / 0.45);
+  --shadow-3: 0 24px 64px rgb(0 0 0 / 0.6);
+  --shadow-poster: 0 10px 30px rgb(0 0 0 / 0.5);
+
+  /* Layout */
+  --container: 1320px;
+  --gutter: clamp(1rem, 3.2vw, 2.5rem);
+  --nav-h: 64px;
+  --tabbar-h: 64px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 140ms;
+  --dur: 220ms;
+  --dur-slow: 420ms;
+
+  /* ------------------------------------------------------------------
+     Legacy palette names, remapped onto the system so older modules
+     render coherently. New code should use the semantic tokens above.
+     ------------------------------------------------------------------ */
+  --color-primary-50: #fff7e6;
+  --color-primary-100: #fdeac2;
+  --color-primary-200: #fbd88f;
+  --color-primary-300: #f7c45e;
+  --color-primary-400: #f2b33d;
+  --color-primary-500: #f2b33d;
+  --color-primary-600: #d99a26;
+  --color-primary-700: #a87418;
+  --color-primary-800: #6b4a10;
+  --color-primary-900: #3a2808;
+  --color-secondary-50: #fff7e6;
+  --color-secondary-100: #fdeac2;
+  --color-secondary-200: #fbd88f;
+  --color-secondary-300: #f7c45e;
+  --color-secondary-400: #f2b33d;
+  --color-secondary-500: #f2b33d;
+  --color-secondary-600: #d99a26;
+  --color-secondary-700: #a87418;
+  --color-secondary-800: #6b4a10;
+  --color-secondary-900: #3a2808;
+  --color-tertiary-500: #f2705e;
+  --color-success-400: #5cc98f;
+  --color-success-500: #5cc98f;
+  --color-success-600: #46ad77;
+  --color-error-400: #f58a7b;
+  --color-error-500: #f2705e;
+  --color-error-600: #d95a48;
+  --color-warning-400: #f4b26e;
+  --color-warning-500: #f0a04b;
+  --color-grey-50: #f4efe8;
+  --color-grey-100: #d8d1c7;
+  --color-grey-200: #bdb5aa;
+  --color-grey-300: #a39b90;
+  --color-grey-400: #8f877c;
+  --color-grey-500: #6e675f;
+  --color-grey-600: #3a3530;
+  --color-grey-700: #2c2824;
+  --color-grey-800: #1a1816;
+  --color-grey-900: #0d0c0b;
+  --color-black-10: rgb(0 0 0 / 0.1);
+  --color-black-20: rgb(0 0 0 / 0.2);
+  --color-black-30: rgb(0 0 0 / 0.3);
+  --color-black-40: rgb(0 0 0 / 0.4);
+  --color-black-50: rgb(0 0 0 / 0.5);
+  --color-black-65: rgb(0 0 0 / 0.65);
+  --color-black-75: rgb(0 0 0 / 0.75);
+  --color-black-100: #000;
+  --color-white: #fff;
 }
 
-* {
+/* ==========================================================================
+   Base
+   ========================================================================== */
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
 html {
-  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--nav-h) + var(--space-4));
 }
 
 body {
-  font-family: 'Poppins', 'Raleway', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  font-size: 1rem;
-  line-height: 1.6;
-  color: var(--color-grey-50);
-  background:
-    radial-gradient(circle at top, rgba(245, 165, 36, 0.15), transparent 50%),
-    url('/Background.svg') no-repeat center center fixed,
-    var(--color-grey-900);
-  background-size: cover;
-  background-attachment: fixed;
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  color: var(--text-1);
+  background-color: var(--bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv11", "ss01";
 }
 
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
-::-webkit-scrollbar-track {
-  background: #f1f1f1;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #ccc;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #999;
-}
-
-/* Typography */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-weight: 600;
-  line-height: 1.2;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
-/* Links */
+p {
+  text-wrap: pretty;
+}
+
 a {
-  color: var(--color-secondary-400);
+  color: inherit;
   text-decoration: none;
 }
 
-a:hover {
-  text-decoration: underline;
-}
-
-/* Buttons */
 button {
-  font-family: inherit;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
 }
 
-/* Form Elements */
+button:disabled {
+  cursor: not-allowed;
+}
+
 input,
 textarea,
 select {
-  font-family: inherit;
-  font-size: 1rem;
+  font: inherit;
+  color: inherit;
 }
 
-input:focus,
-textarea:focus,
-select:focus {
-  outline: none;
-}
-
-/* Images */
 img {
   max-width: 100%;
   height: auto;
   display: block;
 }
 
-/* Responsive text */
-@media (max-width: 640px) {
-  body {
-    font-size: 0.95rem;
-  }
-  
-  h1 {
-    font-size: 1.75rem;
-  }
+/* One consistent, highly visible keyboard focus treatment */
+:focus {
+  outline: none;
+}
 
-  h2 {
-    font-size: 1.5rem;
-  }
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
 
-  h3 {
-    font-size: 1.25rem;
+/* Scrollbars that sit inside the dark theme */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-3) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--surface-3);
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--bg);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3a3530;
+}
+
+/* ==========================================================================
+   Utilities
+   ========================================================================== */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 1000;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  transform: translateY(-200%);
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* Shimmer used by skeleton loaders */
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-1) 0%, var(--surface-2) 50%, var(--surface-1) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Respect reduced-motion preferences everywhere */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ==========================================================================
+   App shell
+   ========================================================================== */
+.app-main {
+  display: block;
+  min-height: calc(100dvh - var(--nav-h));
+}
+
+@media (max-width: 767px) {
+  .app-main {
+    /* room for the fixed bottom tab bar */
+    padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom));
   }
 }

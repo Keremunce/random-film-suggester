@@ -3,55 +3,63 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import styles from "./style.module.css";
+import type { Icon } from "@phosphor-icons/react";
+import { BookmarksSimple } from "@phosphor-icons/react/dist/csr/BookmarksSimple";
 import { Compass } from "@phosphor-icons/react/dist/csr/Compass";
-import { FilmStrip } from "@phosphor-icons/react/dist/csr/FilmStrip";
+import { FilmSlate } from "@phosphor-icons/react/dist/csr/FilmSlate";
 import { GearSix } from "@phosphor-icons/react/dist/csr/GearSix";
-import { List } from "@phosphor-icons/react/dist/csr/List";
+import styles from "./style.module.css";
+
+type NavItem = { href: string; label: string; icon: Icon; match: (path: string) => boolean };
+
+const NAV_ITEMS: NavItem[] = [
+  {
+    href: "/",
+    label: "Discover",
+    icon: FilmSlate,
+    match: (path) => path === "/" || path.startsWith("/movies") || path.startsWith("/detail"),
+  },
+  { href: "/explore", label: "Explore", icon: Compass, match: (path) => path.startsWith("/explore") },
+  {
+    href: "/list",
+    label: "My List",
+    icon: BookmarksSimple,
+    match: (path) => path.startsWith("/list") || path.startsWith("/suggestme"),
+  },
+  { href: "/settings", label: "Settings", icon: GearSix, match: (path) => path.startsWith("/settings") },
+];
 
 export const Navigation: React.FC = () => {
-  const pathname = usePathname();
-
-  const isActive = (path: string) => pathname === path;
+  const pathname = usePathname() ?? "/";
 
   return (
-    <nav className={styles.nav}>
-      <div className={styles.container}>
-        <Link href="/" className={styles.logo}>
-          <FilmStrip className={styles.logoIcon} aria-hidden="true" />
-          <span className={styles.logoText}>Media Tracker</span>
+    <header className={styles.bar}>
+      <div className={styles.inner}>
+        <Link href="/" className={styles.wordmark} aria-label="Matinee home">
+          <span className={styles.mark} aria-hidden="true" />
+          Matinee
         </Link>
 
-        <ul className={styles.links}>
-          <li>
-            <Link
-              href="/explore"
-              className={`${styles.link} ${isActive("/explore") ? styles.active : ""}`}
-            >
-              <Compass className={styles.linkIcon} aria-hidden="true" />
-              <span className={styles.linkText}>Explore</span>
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/list"
-              className={`${styles.link} ${isActive("/list") ? styles.active : ""}`}
-            >
-              <List className={styles.linkIcon} aria-hidden="true" />
-              <span className={styles.linkText}>My List</span>
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/settings"
-              className={`${styles.link} ${isActive("/settings") ? styles.active : ""}`}
-            >
-              <GearSix className={styles.linkIcon} aria-hidden="true" />
-              <span className={styles.linkText}>Settings</span>
-            </Link>
-          </li>
-        </ul>
+        <nav aria-label="Primary">
+          <ul className={styles.links}>
+            {NAV_ITEMS.map(({ href, label, icon: ItemIcon, match }) => {
+              const active = match(pathname);
+              return (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    className={`${styles.link} ${active ? styles.active : ""}`}
+                    aria-current={active ? "page" : undefined}
+                  >
+                    <ItemIcon className={styles.icon} weight={active ? "fill" : "regular"} aria-hidden="true" />
+                    <span className={styles.label}>{label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
       </div>
-    </nav>
+    </header>
   );
 };

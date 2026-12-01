@@ -1,8 +1,9 @@
 "use client";
 
-import React, { createContext, useContext, useEffect } from "react";
+import React, { createContext, useContext } from "react";
 import { createPortal } from "react-dom";
 import styles from "./overlay.module.css";
+import { useModal } from "./useModal";
 
 type DialogContextValue = {
   open: boolean;
@@ -18,55 +19,40 @@ type DialogProps = {
 };
 
 export const Dialog = ({ open, onOpenChange, children }: DialogProps) => (
-  <DialogContext.Provider value={{ open, onOpenChange }}>
-    {children}
-  </DialogContext.Provider>
+  <DialogContext.Provider value={{ open, onOpenChange }}>{children}</DialogContext.Provider>
 );
 
 type DialogContentProps = {
   children: React.ReactNode;
   className?: string;
+  /** Accessible name for the dialog. */
+  label?: string;
 };
 
-export const DialogContent = ({ children, className }: DialogContentProps) => {
+export const DialogContent = ({ children, className, label }: DialogContentProps) => {
   const context = useContext(DialogContext);
   if (!context) {
     throw new Error("DialogContent must be used within Dialog");
   }
-
   const { open, onOpenChange } = context;
-
-  useEffect(() => {
-    if (!open) return;
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onOpenChange?.(false);
-      }
-    };
-    document.addEventListener("keydown", handleKey);
-    return () => document.removeEventListener("keydown", handleKey);
-  }, [open, onOpenChange]);
-
-  useEffect(() => {
-    if (!open) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [open]);
+  const panelRef = useModal(open, () => onOpenChange?.(false));
 
   if (!open) return null;
 
   return createPortal(
-    <div className={styles.overlay} onClick={() => onOpenChange?.(false)}>
+    <div className={`${styles.overlay} ${styles.dialogOverlay}`} onClick={() => onOpenChange?.(false)}>
       <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        tabIndex={-1}
         className={`${styles.dialogContent}${className ? ` ${className}` : ""}`}
         onClick={(event) => event.stopPropagation()}
       >
         {children}
       </div>
     </div>,
-    document.body
+    document.body,
   );
 };

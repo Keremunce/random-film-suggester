@@ -1,12 +1,16 @@
 .version {
-	position: fixed;
-	right: 0.75rem;
-	bottom: 0.6rem;
-	z-index: 20;
-	color: rgba(255, 255, 255, 0.38);
-	font-size: 0.65rem;
-	line-height: 1;
-	letter-spacing: 0.02em;
-	pointer-events: none;
-	user-select: none;
+  position: fixed;
+  right: var(--space-3);
+  bottom: var(--space-2);
+  z-index: 1;
+  font-size: 0.6875rem;
+  color: var(--text-disabled);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  .version {
+    display: none;
+  }
 }

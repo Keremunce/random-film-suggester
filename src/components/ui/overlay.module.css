@@ -1,31 +1,74 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(5, 10, 20, 0.7);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   z-index: 1200;
-  padding: 1.5rem;
+  display: flex;
+  justify-content: center;
+  background: var(--overlay);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: overlay-in var(--dur) var(--ease-out);
+}
+
+.dialogOverlay {
+  align-items: center;
+  padding: var(--space-6);
+}
+
+.drawerOverlay {
+  align-items: flex-end;
+}
+
+.dialogContent,
+.drawerContent {
+  position: relative;
+  width: min(920px, 100%);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-3);
 }
 
 .dialogContent {
-  width: min(960px, 100%);
-  max-height: min(92vh, 900px);
-  overflow: hidden;
-  border-radius: 18px;
-  background: rgba(18, 24, 41, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 18px 60px rgba(5, 10, 20, 0.5);
+  max-height: min(90dvh, 860px);
+  border-radius: var(--radius-lg);
+  animation: dialog-in var(--dur-slow) var(--ease-out);
 }
 
 .drawerContent {
-  width: min(960px, 100%);
-  max-height: 90vh;
-  overflow: hidden;
-  border-radius: 20px 20px 0 0;
-  background: rgba(18, 24, 41, 0.98);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 -12px 40px rgba(5, 10, 20, 0.4);
-  align-self: flex-end;
+  max-height: 92dvh;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-bottom: 0;
+  padding-bottom: var(--safe-bottom);
+  animation: drawer-in var(--dur-slow) var(--ease-out);
+}
+
+/* Grab handle so the sheet reads as dismissible */
+.drawerContent::before {
+  content: "";
+  position: sticky;
+  top: 8px;
+  z-index: 2;
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 8px auto -12px;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+}
+
+@keyframes overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes drawer-in {
+  from { transform: translateY(100%); }
+  to { transform: none; }
 }
