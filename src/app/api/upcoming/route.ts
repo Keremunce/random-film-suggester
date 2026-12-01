@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-
-const BASE_URL = "https://api.themoviedb.org/3";
+import { parsePage, tmdbErrorResponse, tmdbFetch, voteOrNull } from "@/lib/tmdb";
 
 type TmdbMovie = {
   id: number;
@@ -10,59 +9,24 @@ type TmdbMovie = {
   vote_average?: number | null;
 };
 
-type NormalizedItem = {
-  tmdbId: number;
-  type: "movie";
-  title: string;
-  posterPath: string | null;
-  releaseDate: string | null;
-  voteAverage: number | null;
-};
-
 export async function GET(request: NextRequest) {
   try {
-    const apiKey = process.env.TMDB_API_KEY;
-    if (!apiKey) {
-      return NextResponse.json(
-        { error: "TMDB API key is missing. Set TMDB_API_KEY in env." },
-        { status: 500 }
-      );
-    }
-
-    const pageParam = request.nextUrl.searchParams.get("page");
-    const page = Number.isFinite(Number(pageParam)) && Number(pageParam) > 0
-      ? String(Math.floor(Number(pageParam)))
-      : "1";
-
-    const res = await fetch(
-      `${BASE_URL}/movie/upcoming?api_key=${apiKey}&language=en-US&page=${page}`,
-      { cache: "no-store" }
+    const data = await tmdbFetch<{ results?: TmdbMovie[]; total_pages?: number }>(
+      "/movie/upcoming",
+      { language: "en-US", page: parsePage(request.nextUrl.searchParams.get("page")) },
     );
 
-    if (!res.ok) {
-      const errorText = await res.text();
-      return NextResponse.json(
-        { error: `TMDB API error: ${res.status} ${errorText}`.trim() },
-        { status: 502 }
-      );
-    }
-
-    const data = (await res.json()) as { results?: TmdbMovie[]; total_pages?: number };
-    const results: NormalizedItem[] = (data.results || []).map((item) => ({
+    const results = (data.results || []).map((item) => ({
       tmdbId: item.id,
-      type: "movie",
+      type: "movie" as const,
       title: item.title,
       posterPath: item.poster_path,
       releaseDate: item.release_date ?? null,
-      voteAverage: typeof item.vote_average === "number" ? item.vote_average : null,
+      voteAverage: voteOrNull(item.vote_average),
     }));
 
     return NextResponse.json({ results, total_pages: data.total_pages });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    return NextResponse.json(
-      { error: `Failed to fetch upcoming: ${message}` },
-      { status: 500 }
-    );
+    return tmdbErrorResponse(err, "Failed to fetch upcoming");
   }
 }

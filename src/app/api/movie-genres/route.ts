@@ -1,64 +1,37 @@
 import { NextRequest, NextResponse } from "next/server";
-
-const BASE_URL = "https://api.themoviedb.org/3";
+import { isTmdbId, tmdbErrorResponse, tmdbFetch } from "@/lib/tmdb";
 
 type TmdbGenre = { id: number; name: string };
+type TmdbMovieDetail = { id: number; genres?: TmdbGenre[] };
 
-type TmdbMovieDetail = {
-  id: number;
-  genres: TmdbGenre[];
-};
+const MAX_IDS = 12;
 
 export async function GET(request: NextRequest) {
+  const ids = (request.nextUrl.searchParams.get("ids") ?? "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter(isTmdbId)
+    .slice(0, MAX_IDS);
+
+  if (ids.length === 0) {
+    return NextResponse.json({ results: [] });
+  }
+
   try {
-    const apiKey = process.env.TMDB_API_KEY;
-    if (!apiKey) {
-      return NextResponse.json(
-        { error: "TMDB API key is missing. Set TMDB_API_KEY in env." },
-        { status: 500 }
-      );
-    }
-
-    const idsParam = request.nextUrl.searchParams.get("ids");
-    if (!idsParam) {
-      return NextResponse.json({ results: [] });
-    }
-
-    const ids = idsParam
-      .split(",")
-      .map((id) => id.trim())
-      .filter(Boolean)
-      .slice(0, 12);
-
-    if (ids.length === 0) {
-      return NextResponse.json({ results: [] });
-    }
-
     const results = await Promise.all(
       ids.map(async (id) => {
-        const res = await fetch(
-          `${BASE_URL}/movie/${id}?api_key=${apiKey}&language=en-US`,
-          { cache: "no-store" }
-        );
-        if (!res.ok) {
+        try {
+          const data = await tmdbFetch<TmdbMovieDetail>(`/movie/${id}`, { language: "en-US" });
+          return { tmdbId: data.id, genres: data.genres || [] };
+        } catch {
+          // One missing movie should not fail the whole batch.
           return null;
         }
-        const data = (await res.json()) as TmdbMovieDetail;
-        return {
-          tmdbId: data.id,
-          genres: data.genres || [],
-        };
-      })
+      }),
     );
 
-    return NextResponse.json({
-      results: results.filter(Boolean),
-    });
+    return NextResponse.json({ results: results.filter(Boolean) });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    return NextResponse.json(
-      { error: `Failed to fetch movie genres: ${message}` },
-      { status: 500 }
-    );
+    return tmdbErrorResponse(err, "Failed to fetch movie genres");
   }
 }
