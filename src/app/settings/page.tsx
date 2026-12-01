@@ -8,7 +8,7 @@ import { UploadSimple } from "@phosphor-icons/react/dist/csr/UploadSimple";
 import { MovieContext } from "@/app/context/MovieContext";
 import { StatusModal } from "@/components/StatusModal";
 import { exportUtils } from "@/utils/export";
-import { importUtils } from "@/utils/import";
+import { importUtils, selectNewImportedItems } from "@/utils/import";
 import styles from "./style.module.css";
 
 type ExportFormat = "json" | "csv";
@@ -72,13 +72,7 @@ export default function SettingsPage() {
     try {
       const imported = await importUtils.fromJSON(file);
 
-      // TMDB IDs can collide between movies and TV series.
-      const existingItems = new Set(
-        state.items.map((item) => `${item.type}:${item.tmdbId}`),
-      );
-      const newItems = imported.filter(
-        (item) => !existingItems.has(`${item.type}:${item.tmdbId}`)
-      );
+      const { newItems, skipped } = selectNewImportedItems(state.items, imported);
 
       // Add all new items
       newItems.forEach((item) => {
@@ -88,7 +82,7 @@ export default function SettingsPage() {
       openModal({
         variant: "success",
         title: "Import complete",
-        description: `Imported ${newItems.length} new items. ${imported.length - newItems.length} duplicates skipped.`,
+        description: `Imported ${newItems.length} new items. ${skipped} duplicates skipped.`,
         actionLabel: "Go to My List",
       });
       if (fileInputRef.current) fileInputRef.current.value = "";

@@ -1,10 +1,7 @@
 'use client';
 
-import React, { createContext, useReducer, ReactNode, useEffect, useMemo, useState } from "react";
-import { isMediaItem, normalizeMediaItem } from "@/utils/mediaItem";
-
-// Local storage key
-const STORAGE_KEY = "rfs_media_items";
+import React, { createContext, useReducer, ReactNode, useEffect, useMemo } from "react";
+import { loadMediaItems, saveMediaItems } from "@/utils/mediaStorage";
 
 // MediaItem model (local-first)
 export type MediaItem = {
@@ -21,20 +18,25 @@ export type MediaItem = {
 };
 
 // State tipi
-interface MovieState {
+export interface MovieState {
 	items: MediaItem[];
+	/** True once items have been read from storage; persistence waits for it. */
+	hydrated: boolean;
 }
 
 // Action tipi
-type MovieAction =
+export type MovieAction =
+	| { type: "HYDRATE"; payload: MediaItem[] }
 	| { type: "SET_ITEMS"; payload: MediaItem[] }
 	| { type: "ADD_ITEM"; payload: Omit<MediaItem, "watchedAt"> & { watchedAt?: string | null } }
 	| { type: "REMOVE_ITEM"; payload: { id: string } }
 	| { type: "UPDATE_ITEM"; payload: MediaItem };
 
 // Reducer
-const movieReducer = (state: MovieState, action: MovieAction): MovieState => {
+export const movieReducer = (state: MovieState, action: MovieAction): MovieState => {
 	switch (action.type) {
+		case "HYDRATE":
+			return { ...state, items: action.payload, hydrated: true };
 		case "SET_ITEMS":
 			return {
 				...state,
@@ -93,52 +95,22 @@ const MovieContext = createContext<{
 const MovieProvider = ({ children }: { children: ReactNode }) => {
 	const initialState: MovieState = {
 		items: [],
+		hydrated: false,
 	};
 
 	const [state, dispatch] = useReducer(movieReducer, initialState);
-	const [isHydrated, setIsHydrated] = useState(false);
 	const contextValue = useMemo(() => ({ state, dispatch }), [state, dispatch]);
 
 	// Load from localStorage on mount
 	useEffect(() => {
-		try {
-			const raw = localStorage.getItem(STORAGE_KEY);
-			if (raw) {
-				const parsed: unknown = JSON.parse(raw);
-				if (!Array.isArray(parsed)) {
-					throw new Error("Stored media items are not an array");
-				}
-				const valid = parsed.filter(isMediaItem);
-				if (valid.length !== parsed.length) {
-					// Keep a copy of the original data before invalid entries are dropped on save.
-					localStorage.setItem(`${STORAGE_KEY}_backup`, raw);
-					console.warn(`Skipped ${parsed.length - valid.length} invalid stored media items`);
-				}
-				dispatch({ type: "SET_ITEMS", payload: valid.map(normalizeMediaItem) });
-			}
-		} catch (err) {
-			console.error("Failed to load media items from localStorage", err);
-			// Unreadable data: preserve it instead of letting the next save overwrite it.
-			try {
-				const raw = localStorage.getItem(STORAGE_KEY);
-				if (raw) localStorage.setItem(`${STORAGE_KEY}_backup`, raw);
-			} catch {
-				// Storage unavailable or full; nothing more we can do.
-			}
-		} finally {
-			setIsHydrated(true);
-		}
+		dispatch({ type: "HYDRATE", payload: loadMediaItems(localStorage) });
 	}, []);
 
 	// Persist items to localStorage whenever they change
 	useEffect(() => {
-		if (!isHydrated) return;
-		try {
-			localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
-		} catch (err) {
-			console.error("Failed to save media items to localStorage", err);
-		}
-	}, [isHydrated, state.items]);
+		if (!state.hydrated) return;
+		saveMediaItems(localStorage, state.items);
+	}, [state.hydrated, state.items]);
 
 	return <MovieContext.Provider value={contextValue}>{children}</MovieContext.Provider>;
 };
