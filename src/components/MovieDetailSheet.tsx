@@ -226,7 +226,9 @@ export const MovieDetailSheet = ({ movie, open, onClose }: MovieDetailSheetProps
                 </span>
               ) : null}
               {detail.genres.slice(0, 3).map((genre) => (
-                <span key={genre}>{genre}</span>
+                <span key={genre} className={styles.genre}>
+                  {genre}
+                </span>
               ))}
             </p>
           )}
@@ -266,7 +268,7 @@ export const MovieDetailSheet = ({ movie, open, onClose }: MovieDetailSheetProps
               {existing && (
                 <div className={styles.ratingBlock}>
                   <span className={styles.ratingLabel}>Your rating</span>
-                  <StarRating value={existing.rating} onChange={handleRating} label={`Your rating for ${detail.title}`} />
+                  <StarRating value={existing.rating} onChange={handleRating} size="lg" label={`Your rating for ${detail.title}`} />
                 </div>
               )}
             </>

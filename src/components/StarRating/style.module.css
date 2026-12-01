@@ -15,9 +15,15 @@
   color: var(--text-3);
 }
 
+.star {
+  --pad-x: 0px;
+}
+
 .fill {
   position: absolute;
   inset: 0 auto 0 0;
+  /* fill a fraction of the icon itself, excluding any hit-area padding */
+  width: calc((100% - 2 * var(--pad-x)) * var(--fill, 0));
   overflow: hidden;
   color: var(--accent);
   pointer-events: none;
@@ -29,11 +35,12 @@
 
 .interactive .star {
   /* comfortable hit area without changing the visual size */
-  padding: 4px 1px;
+  --pad-x: 3px;
+  padding: 6px var(--pad-x);
 }
 
 .interactive .fill {
-  inset: 4px auto 4px 1px;
+  inset: 6px auto 6px var(--pad-x);
 }
 
 .leftHalf,

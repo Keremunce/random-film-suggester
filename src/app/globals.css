@@ -13,10 +13,10 @@
   --surface-2: #221f1c;
   --surface-3: #2c2824;
 
-  /* Text — all pass WCAG AA on --bg and --surface-1 */
-  --text-1: #f4efe8; /* 17.3:1 on --bg */
+  /* Text — all pass WCAG AA (4.5:1) on --bg, --bg-raised and --surface-1 */
+  --text-1: #f4efe8; /* 17.1:1 on --bg */
   --text-2: #bdb5aa; /* 9.6:1 */
-  --text-3: #8f877c; /* 5.3:1 — metadata only */
+  --text-3: #8f877c; /* 5.5:1 on --bg, 5.0:1 on --surface-1; never on --surface-3 */
   --text-disabled: #625b53;
 
   /* Lines */
@@ -24,7 +24,7 @@
   --border: rgb(255 244 230 / 0.12);
   --border-strong: rgb(255 244 230 / 0.22);
 
-  /* Brand accent: marquee amber (10.6:1 on --bg). Dark ink on top of it. */
+  /* Brand accent: marquee amber (10.5:1 on --bg). Dark ink on it is 10:1. */
   --accent: #f2b33d;
   --accent-hover: #f7c45e;
   --accent-pressed: #d99a26;
@@ -45,6 +45,12 @@
   --pressed: rgb(255 244 230 / 0.1);
   --selected: rgb(242 179 61 / 0.16);
   --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent-hover);
+
+  /* Glass controls that sit on top of artwork */
+  --glass: rgb(13 12 11 / 0.72);
+  --glass-strong: rgb(13 12 11 / 0.85);
+  --glass-soft: rgb(13 12 11 / 0.5);
+  --glass-border: rgb(255 255 255 / 0.16);
 
   /* Overlays & scrims */
   --overlay: rgb(8 7 6 / 0.74);

@@ -38,7 +38,7 @@ export const StarRating: React.FC<StarRatingProps> = ({
         {STARS.map((star) => (
           <span key={star} className={styles.star}>
             <Star weight="regular" className={styles.empty} aria-hidden="true" />
-            <span className={styles.fill} style={{ width: `${fillFor(star)}%` }}>
+            <span className={styles.fill} style={{ "--fill": fillFor(star) / 100 } as React.CSSProperties}>
               <Star weight="fill" aria-hidden="true" />
             </span>
           </span>
@@ -80,7 +80,7 @@ export const StarRating: React.FC<StarRatingProps> = ({
       {STARS.map((star) => (
         <span key={star} className={styles.star}>
           <Star weight="regular" className={styles.empty} aria-hidden="true" />
-          <span className={styles.fill} style={{ width: `${fillFor(star)}%` }}>
+          <span className={styles.fill} style={{ "--fill": fillFor(star) / 100 } as React.CSSProperties}>
             <Star weight="fill" aria-hidden="true" />
           </span>
           {[star * 2 - 1, star * 2].map((half) => (

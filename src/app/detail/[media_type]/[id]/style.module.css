@@ -28,7 +28,7 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, rgb(13 12 11 / 0.92) 0%, rgb(13 12 11 / 0.6) 45%, rgb(13 12 11 / 0.25) 100%),
+    linear-gradient(90deg, rgb(13 12 11 / 0.92) 0%, var(--glass) 45%, rgb(13 12 11 / 0.25) 100%),
     linear-gradient(180deg, rgb(13 12 11 / 0.3) 0%, rgb(13 12 11 / 0) 35%, var(--bg) 100%);
 }
 
@@ -55,7 +55,7 @@
   padding: 0 var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: rgb(13 12 11 / 0.5);
+  background: var(--glass-soft);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   font-size: var(--text-sm);
@@ -64,7 +64,7 @@
 }
 
 .back:hover {
-  background: rgb(13 12 11 / 0.75);
+  background: var(--glass-strong);
 }
 
 .poster {

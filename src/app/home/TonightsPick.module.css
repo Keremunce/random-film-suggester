@@ -217,6 +217,11 @@
     gap: var(--space-3);
   }
 
+  /* keep the metadata on one line on phones */
+  .genre {
+    display: none;
+  }
+
   .actions {
     flex-wrap: nowrap;
     gap: var(--space-2);

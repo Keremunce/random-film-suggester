@@ -128,6 +128,7 @@ export default function MyListPage() {
         }
       />
 
+      {!libraryEmpty && (
       <SuggestBanner
         item={suggestion.suggestedItem}
         locked={suggestion.locked}
@@ -137,6 +138,7 @@ export default function MyListPage() {
         onSuggest={suggestion.suggest}
         onReroll={handleReroll}
       />
+      )}
 
       {libraryEmpty ? (
         <StateMessage

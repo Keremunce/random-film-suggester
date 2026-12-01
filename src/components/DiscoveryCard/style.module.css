@@ -78,9 +78,9 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border: 1px solid rgb(255 255 255 / 0.16);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-sm);
-  background: rgb(13 12 11 / 0.72);
+  background: var(--glass);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: var(--text-1);

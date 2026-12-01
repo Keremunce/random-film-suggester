@@ -287,7 +287,7 @@ export default function MediaDetailPage() {
             </h2>
             {existing ? (
               <>
-                <StarRating value={existing.rating} onChange={handleRating} label={`Your rating for ${detail.title}`} />
+                <StarRating value={existing.rating} onChange={handleRating} size="lg" label={`Your rating for ${detail.title}`} />
                 <dl className={styles.dates}>
                   <div>
                     <dt>Added</dt>

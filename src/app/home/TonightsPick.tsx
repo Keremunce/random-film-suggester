@@ -87,7 +87,9 @@ export function TonightsPick({ detail, shownKey, loading, canShuffle, isSaved, o
               </span>
             ) : null}
             {detail.genres.slice(0, 3).map((genre) => (
-              <span key={genre.id}>{genre.name}</span>
+              <span key={genre.id} className={styles.genre}>
+                {genre.name}
+              </span>
             ))}
           </p>
           {detail.overview && <p className={styles.overview}>{detail.overview}</p>}
