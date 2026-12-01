@@ -1,0 +1,38 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--min-col), 1fr));
+  gap: var(--space-8) var(--space-5);
+  list-style: none;
+}
+
+.regular {
+  --min-col: 168px;
+}
+
+.compact {
+  --min-col: 148px;
+}
+
+.item {
+  min-width: 0;
+  animation: fade-up var(--dur-slow) var(--ease-out) both;
+}
+
+.skeletonPoster {
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-sm);
+}
+
+.skeletonLine {
+  height: 12px;
+  width: 70%;
+  margin-top: var(--space-3);
+  border-radius: var(--radius-xs);
+}
+
+@media (max-width: 767px) {
+  .grid {
+    --min-col: 104px;
+    gap: var(--space-6) var(--space-3);
+  }
+}

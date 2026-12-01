@@ -1,16 +1,22 @@
 "use client";
 
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { MovieContext } from "@/app/context/MovieContext";
-import { Button } from "@/components/ui/button";
+import { useParams, useRouter } from "next/navigation";
+import { ArrowLeft } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { BookmarkSimple } from "@phosphor-icons/react/dist/csr/BookmarkSimple";
-import { CheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
-import { Trash } from "@phosphor-icons/react/dist/csr/Trash";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { Play } from "@phosphor-icons/react/dist/csr/Play";
+import { Star } from "@phosphor-icons/react/dist/csr/Star";
+import { MovieContext } from "@/app/context/MovieContext";
+import { Button, buttonClassName } from "@/components/ui/button";
+import { DiscoveryCard } from "@/components/DiscoveryCard";
+import { Shelf } from "@/components/Shelf";
 import { StarRating } from "@/components/StarRating";
-import { generateId } from "@/utils/mediaActions";
+import { StateMessage } from "@/components/StateMessage";
+import { findLibraryItem, planMarkWatched, planWatchlistToggle, type MediaActionPlan } from "@/utils/mediaActions";
+import { showToast } from "@/utils/showToast";
 import styles from "./style.module.css";
 
 type MovieDetail = {
@@ -26,6 +32,7 @@ type MovieDetail = {
   genres: { id: number; name: string }[];
   cast: { id: number; name: string; character: string; profilePath: string | null }[];
   providers: { name: string; logoPath: string | null }[];
+  trailer?: { key: string; name: string } | null;
   recommendations: {
     tmdbId: number;
     type: "movie" | "tv";
@@ -38,89 +45,74 @@ type MovieDetail = {
 
 const POSTER_BASE = "https://image.tmdb.org/t/p/w500";
 const BACKDROP_BASE = "https://image.tmdb.org/t/p/w1280";
-const PROFILE_BASE = "https://image.tmdb.org/t/p/w500";
+const PROFILE_BASE = "https://image.tmdb.org/t/p/w185";
 const PROVIDER_BASE = "https://image.tmdb.org/t/p/w92";
 
 const formatDate = (value: string | null | undefined) => {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return [
-    String(date.getDate()).padStart(2, "0"),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    date.getFullYear(),
-  ].join("/");
+  return date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 };
+
+const formatRuntime = (minutes: number | null) => {
+  if (!minutes) return null;
+  const hours = Math.floor(minutes / 60);
+  return hours ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
+};
+
+/** Loads the detail payload; loading/error are derived from the request key. */
+function useMediaDetail(mediaType: string, id: string) {
+  const [attempt, setAttempt] = useState(0);
+  const [loaded, setLoaded] = useState<{ key: string; detail: MovieDetail | null; notFound: boolean } | null>(null);
+  const key = `${mediaType}/${id}#${attempt}`;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`/api/media-detail/${mediaType}/${id}`, { signal: controller.signal })
+      .then(async (res) => {
+        if (res.status === 404 || res.status === 400) return setLoaded({ key, detail: null, notFound: true });
+        if (!res.ok) throw new Error(String(res.status));
+        setLoaded({ key, detail: (await res.json()) as MovieDetail, notFound: false });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLoaded({ key, detail: null, notFound: false });
+      });
+    return () => controller.abort();
+  }, [key, mediaType, id]);
+
+  const current = loaded?.key === key ? loaded : null;
+  return {
+    detail: current?.detail ?? null,
+    loading: !current,
+    notFound: current?.notFound ?? false,
+    retry: () => setAttempt((n) => n + 1),
+  };
+}
 
 export default function MediaDetailPage() {
   const params = useParams<{ media_type: string; id: string }>();
+  const router = useRouter();
   const context = useContext(MovieContext);
   if (!context) throw new Error("MovieContext not found");
-
   const { state, dispatch } = context;
-  const [detail, setDetail] = useState<MovieDetail | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let isMounted = true;
+  const { detail, loading, notFound, retry } = useMediaDetail(params.media_type, params.id);
+  const existing = detail ? findLibraryItem(state.items, detail) : undefined;
 
-    const loadDetail = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const res = await fetch(`/api/media-detail/${params.media_type}/${params.id}`);
-        if (!res.ok) throw new Error("Failed to load detail");
-        const data = (await res.json()) as MovieDetail;
-        if (!isMounted) return;
-        setDetail(data);
-      } catch {
-        if (!isMounted) return;
-        setError("Failed to load details. Please try again.");
-      } finally {
-        if (!isMounted) return;
-        setLoading(false);
-      }
-    };
+  const run = ({ action, toast }: MediaActionPlan) => {
+    if (action) dispatch(action);
+    showToast(toast.message, toast.variant);
+  };
 
-    loadDetail();
-    return () => {
-      isMounted = false;
-    };
-  }, [params.id, params.media_type]);
-
-  const existing = useMemo(() => {
-    if (!detail) return undefined;
-    return state.items.find(
-      (item) => item.tmdbId === detail.tmdbId && item.type === detail.type,
-    );
-  }, [detail, state.items]);
-
-  const handleAdd = (status: "watchlist" | "watched") => {
+  const toggleWatched = () => {
     if (!detail) return;
-    if (existing) {
-      if (existing.status === status) {
-        dispatch({ type: "REMOVE_ITEM", payload: { id: existing.id } });
-        return;
-      }
-      dispatch({ type: "UPDATE_ITEM", payload: { ...existing, status } });
+    if (existing?.status === "watched") {
+      dispatch({ type: "REMOVE_ITEM", payload: { id: existing.id } });
+      showToast("Removed from your list");
       return;
     }
-
-    dispatch({
-      type: "ADD_ITEM",
-      payload: {
-        id: generateId(),
-        tmdbId: detail.tmdbId,
-        type: detail.type,
-        title: detail.title,
-        posterPath: detail.posterPath,
-        releaseDate: detail.releaseDate,
-        status,
-        rating: null,
-        addedAt: new Date().toISOString(),
-      },
-    });
+    run(planMarkWatched(existing, detail));
   };
 
   const handleRating = (rating: number | null) => {
@@ -129,252 +121,233 @@ export default function MediaDetailPage() {
   };
 
   if (loading) {
-    return <div className={styles.state}>Loading...</div>;
-  }
-
-  if (error || !detail) {
-    return <div className={styles.state}>{error ?? "Not found."}</div>;
-  }
-
-  const posterUrl = detail.posterPath
-    ? `${POSTER_BASE}${detail.posterPath}`
-    : "/images/poster-placeholder.svg";
-  const backdropUrl = detail.backdropPath
-    ? `${BACKDROP_BASE}${detail.backdropPath}`
-    : null;
-
-  const year = detail.releaseDate
-    ? new Date(detail.releaseDate).getFullYear()
-    : "N/A";
-
-  const isWatchlist = existing?.status === "watchlist";
-  const isWatched = existing?.status === "watched";
-
-  return (
-    <div className={styles.page}>
-      {backdropUrl && (
-        <div
-          className={styles.backdrop}
-          style={{ backgroundImage: `url(${backdropUrl})` }}
-          aria-hidden="true"
-        />
-      )}
-
-      <div className={styles.content}>
-        <div className={styles.poster}>
-          <Image
-            src={posterUrl}
-            alt={detail.title}
-            width={500}
-            height={750}
-            className={styles.posterImage}
-          />
-        </div>
-
-        <div className={styles.info}>
-          <div className={styles.header}>
-            <div>
-              <p className={styles.kicker}>
-                {detail.type === "movie" ? "Movie" : "Series"}
-              </p>
-              <h1 className={styles.title}>{detail.title}</h1>
-              <p className={styles.meta}>
-                <span>{year}</span>
-                {detail.runtime ? <span>• {detail.runtime} min</span> : null}
-                {detail.voteAverage ? (
-                  <span>• {detail.voteAverage.toFixed(1)}</span>
-                ) : null}
-              </p>
+    return (
+      <div className={styles.page} aria-busy="true" aria-label="Loading title">
+        <div className={styles.hero}>
+          <div className={`${styles.backdrop} skeleton`} />
+          <div className={styles.heroInner}>
+            <div className={`${styles.poster} skeleton`} />
+            <div className={styles.heading}>
+              <div className={`${styles.skelTitle} skeleton`} />
+              <div className={`${styles.skelLine} skeleton`} />
+              <div className={`${styles.skelLine} skeleton`} style={{ width: "40%" }} />
             </div>
-            <div className={styles.actions}>
-              <Button
-                type="button"
-                unstyled
-                className={`${styles.actionButton} ${isWatchlist ? styles.active : ""}`}
-                onClick={() => handleAdd("watchlist")}
-              >
-                {isWatchlist ? (
-                  <>
-                    <Trash className={styles.buttonIcon} />
-                    Remove from Watchlist
-                  </>
-                ) : (
-                  <>
-                    <BookmarkSimple className={styles.buttonIcon} />
-                    Save to Watchlist
-                  </>
-                )}
-              </Button>
-              <Button
-                type="button"
-                unstyled
-                className={`${styles.actionButton} ${styles.secondary} ${
-                  isWatched ? styles.active : ""
-                }`}
-                onClick={() => handleAdd("watched")}
-              >
-                {isWatched ? (
-                  <>
-                    <Trash className={styles.buttonIcon} />
-                    Remove from Watched
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle className={styles.buttonIcon} />
-                    Mark as Watched
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
-
-          {detail.overview && (
-            <p className={styles.overview}>{detail.overview}</p>
-          )}
-
-          {detail.genres.length > 0 && (
-            <div className={styles.genres}>
-              {detail.genres.map((genre) => (
-                <span key={genre.id} className={styles.genrePill}>
-                  {genre.name}
-                </span>
-              ))}
-            </div>
-          )}
-
-          {existing && (
-            <div className={styles.savedDates}>
-              <p className={styles.savedDate}>
-                <span>Added to list</span>
-                <strong>{formatDate(existing.addedAt) ?? "Unknown"}</strong>
-              </p>
-              <p className={styles.savedDate}>
-                <span>Marked watched</span>
-                <strong>
-                  {formatDate(existing.watchedAt) ??
-                    (existing.status === "watched" ? "Unknown" : "Not watched")}
-                </strong>
-              </p>
-            </div>
-          )}
-
-          <div className={styles.ratingBlock}>
-            <p className={styles.label}>Your Rating</p>
-            {existing ? (
-              <StarRating value={existing.rating} onChange={handleRating} />
-            ) : (
-              <p className={styles.hint}>Save this item to rate it.</p>
-            )}
           </div>
         </div>
       </div>
+    );
+  }
 
-      <section className={styles.section}>
-        <h2>Top Cast</h2>
-        {detail.cast.length === 0 ? (
-          <p className={styles.empty}>No cast data available.</p>
-        ) : (
-          <div className={styles.castGrid}>
-            {detail.cast.map((member) => {
-              const profileUrl = member.profilePath
-                ? `${PROFILE_BASE}${member.profilePath}`
-                : "/images/poster-placeholder.svg";
+  if (!detail) {
+    return (
+      <div className={styles.statePage}>
+        <StateMessage
+          tone={notFound ? "neutral" : "error"}
+          title={notFound ? "We couldn't find that title" : "This title didn't load"}
+          description={notFound ? "It may have been removed from the catalogue." : "Check your connection and try again."}
+          action={
+            <div className={styles.stateActions}>
+              {!notFound && <Button onClick={retry}>Try again</Button>}
+              <Link href="/explore" className={buttonClassName("secondary")}>
+                Go to Explore
+              </Link>
+            </div>
+          }
+        />
+      </div>
+    );
+  }
 
-              return (
-                <div key={member.id} className={styles.castCard}>
-                  <Image
-                    src={profileUrl}
-                    alt={member.name}
-                    width={120}
-                    height={180}
-                    sizes="(max-width: 640px) 40vw, (max-width: 900px) 25vw, 180px"
-                    className={styles.castImage}
-                  />
-                  <div>
-                    <p className={styles.castName}>{member.name}</p>
-                    <p className={styles.castRole}>{member.character}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+  const year = detail.releaseDate ? new Date(detail.releaseDate).getFullYear() : null;
+  const runtime = formatRuntime(detail.runtime);
+  const isWatchlist = existing?.status === "watchlist";
+  const isWatched = existing?.status === "watched";
+  const posterUrl = detail.posterPath ? `${POSTER_BASE}${detail.posterPath}` : "/images/poster-placeholder.svg";
+  const typeLabel = detail.type === "movie" ? "Film" : "Series";
+
+  return (
+    <div className={styles.page}>
+      <section className={styles.hero} aria-labelledby="title">
+        {detail.backdropPath && (
+          <Image
+            src={`${BACKDROP_BASE}${detail.backdropPath}`}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className={styles.backdropImage}
+          />
         )}
-      </section>
+        <div className={styles.scrim} aria-hidden="true" />
 
-      <section className={styles.section}>
-        <h2>Streaming Providers</h2>
-        {detail.providers.length === 0 ? (
-          <p className={styles.empty}>No streaming providers listed in the US.</p>
-        ) : (
-          <div className={styles.providerRow}>
-            {detail.providers.map((provider) => {
-              const logoUrl = provider.logoPath
-                ? `${PROVIDER_BASE}${provider.logoPath}`
-                : "/images/poster-placeholder.svg";
-              return (
-                <div key={provider.name} className={styles.providerCard}>
-                  <Image
-                    src={logoUrl}
-                    alt={provider.name}
-                    width={44}
-                    height={44}
-                    className={styles.providerLogo}
-                  />
-                  <span>{provider.name}</span>
-                </div>
-              );
-            })}
+        <div className={styles.heroInner}>
+          <button type="button" className={styles.back} onClick={() => router.back()}>
+            <ArrowLeft weight="bold" aria-hidden="true" />
+            Back
+          </button>
+
+          <div className={styles.poster}>
+            <Image src={posterUrl} alt={`${detail.title} poster`} fill priority sizes="(max-width: 767px) 34vw, 280px" className={styles.posterImage} />
           </div>
-        )}
-      </section>
 
-      <section className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <h2>Recommended {detail.type === "movie" ? "Movies" : "Series"}</h2>
-          <Link href="/" className={styles.sectionLink}>
-            Back to discovery
-          </Link>
-        </div>
-        {detail.recommendations.length === 0 ? (
-          <p className={styles.empty}>No recommendations available.</p>
-        ) : (
-          <div className={styles.recommendationsGrid}>
-            {detail.recommendations.slice(0, 12).map((item) => {
-              const posterUrl = item.posterPath
-                ? `${POSTER_BASE}${item.posterPath}`
-                : "/images/poster-placeholder.svg";
-              const recYear = item.releaseDate
-                ? new Date(item.releaseDate).getFullYear()
-                : "N/A";
+          <div className={styles.heading}>
+            <p className={styles.eyebrow}>{typeLabel}</p>
+            <h1 id="title" className={styles.title}>
+              {detail.title}
+            </h1>
+            <p className={styles.meta}>
+              {year && <span>{year}</span>}
+              {runtime && <span>{runtime}</span>}
+              {detail.voteAverage ? (
+                <span className={styles.score}>
+                  <Star weight="fill" aria-hidden="true" />
+                  {detail.voteAverage.toFixed(1)}
+                  <span className="visually-hidden"> out of 10 on TMDB</span>
+                </span>
+              ) : null}
+            </p>
+            {detail.genres.length > 0 && (
+              <ul className={styles.genres} aria-label="Genres">
+                {detail.genres.map((genre) => (
+                  <li key={genre.id}>{genre.name}</li>
+                ))}
+              </ul>
+            )}
 
-              return (
-                <Link
-                  key={item.tmdbId}
-                  href={`/detail/${item.type}/${item.tmdbId}`}
-                  className={styles.recommendationCard}
+            <div className={styles.actions}>
+              <Button
+                variant={existing ? "secondary" : "primary"}
+                size="lg"
+                aria-pressed={isWatchlist}
+                onClick={() => run(planWatchlistToggle(existing, detail))}
+              >
+                <BookmarkSimple weight={isWatchlist ? "fill" : "bold"} aria-hidden="true" />
+                {isWatchlist ? "In watchlist" : isWatched ? "Move to watchlist" : "Add to watchlist"}
+              </Button>
+              <Button variant="secondary" size="lg" aria-pressed={isWatched} onClick={toggleWatched}>
+                <Check weight="bold" aria-hidden="true" />
+                {isWatched ? "Watched" : "Mark watched"}
+              </Button>
+              {detail.trailer && (
+                <a
+                  href={`https://www.youtube.com/watch?v=${encodeURIComponent(detail.trailer.key)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonClassName("ghost", "lg")}
                 >
-                  <div className={styles.recommendationPoster}>
-                    <Image
-                      src={posterUrl}
-                      alt={item.title}
-                      fill
-                      sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 180px"
-                      className={styles.recommendationImage}
-                    />
-                  </div>
-                  <div className={styles.recommendationInfo}>
-                    <p>{item.title}</p>
-                    <span>
-                      {recYear}
-                      {item.voteAverage ? ` • ${item.voteAverage.toFixed(1)}` : ""}
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
+                  <Play weight="fill" aria-hidden="true" />
+                  Trailer
+                  <span className="visually-hidden"> (opens YouTube in a new tab)</span>
+                </a>
+              )}
+            </div>
           </div>
-        )}
+        </div>
       </section>
+
+      <div className={styles.body}>
+        <div className={styles.main}>
+          <section aria-labelledby="synopsis">
+            <h2 id="synopsis" className={styles.blockTitle}>
+              Synopsis
+            </h2>
+            <p className={styles.overview}>{detail.overview || "No synopsis is available for this title yet."}</p>
+          </section>
+
+          <section aria-labelledby="cast">
+            <h2 id="cast" className={styles.blockTitle}>
+              Top cast
+            </h2>
+            {detail.cast.length === 0 ? (
+              <p className={styles.muted}>No cast information yet.</p>
+            ) : (
+              <ul className={styles.cast}>
+                {detail.cast.map((member) => (
+                  <li key={member.id} className={styles.castMember}>
+                    <div className={styles.castPhoto}>
+                      {member.profilePath ? (
+                        <Image src={`${PROFILE_BASE}${member.profilePath}`} alt="" fill sizes="96px" className={styles.castImage} />
+                      ) : (
+                        <span aria-hidden="true">{member.name.charAt(0)}</span>
+                      )}
+                    </div>
+                    <p className={styles.castName}>{member.name}</p>
+                    {member.character && <p className={styles.castRole}>{member.character}</p>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        <aside className={styles.side}>
+          <section className={styles.panel} aria-labelledby="your-copy">
+            <h2 id="your-copy" className={styles.panelTitle}>
+              Your rating
+            </h2>
+            {existing ? (
+              <>
+                <StarRating value={existing.rating} onChange={handleRating} label={`Your rating for ${detail.title}`} />
+                <dl className={styles.dates}>
+                  <div>
+                    <dt>Added</dt>
+                    <dd>{formatDate(existing.addedAt) ?? "Unknown"}</dd>
+                  </div>
+                  <div>
+                    <dt>Watched</dt>
+                    <dd>{formatDate(existing.watchedAt) ?? (isWatched ? "Unknown" : "Not yet")}</dd>
+                  </div>
+                </dl>
+              </>
+            ) : (
+              <p className={styles.muted}>Add this {typeLabel.toLowerCase()} to your list to rate it.</p>
+            )}
+          </section>
+
+          <section className={styles.panel} aria-labelledby="where">
+            <h2 id="where" className={styles.panelTitle}>
+              Where to watch
+            </h2>
+            {detail.providers.length === 0 ? (
+              <p className={styles.muted}>Not streaming on a US subscription service right now.</p>
+            ) : (
+              <ul className={styles.providers}>
+                {detail.providers.map((provider) => (
+                  <li key={provider.name} className={styles.provider}>
+                    {provider.logoPath && (
+                      <Image src={`${PROVIDER_BASE}${provider.logoPath}`} alt="" width={32} height={32} className={styles.providerLogo} />
+                    )}
+                    {provider.name}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className={styles.attribution}>Streaming data for the US, via TMDB.</p>
+          </section>
+        </aside>
+      </div>
+
+      <div className={styles.more}>
+        <Shelf
+          title={`More like ${detail.title}`}
+          itemCount={Math.min(detail.recommendations.length, 16)}
+          empty={<p className={styles.muted}>No recommendations for this title yet.</p>}
+        >
+          {detail.recommendations.slice(0, 16).map((item) => {
+            const saved = findLibraryItem(state.items, item);
+            return (
+              <DiscoveryCard
+                key={`${item.type}-${item.tmdbId}`}
+                item={item}
+                isSaved={saved?.status === "watchlist"}
+                isWatched={saved?.status === "watched"}
+                onOpen={() => router.push(`/detail/${item.type}/${item.tmdbId}`)}
+                onWatchlistAction={() => run(planWatchlistToggle(saved, item))}
+              />
+            );
+          })}
+        </Shelf>
+      </div>
     </div>
   );
 }

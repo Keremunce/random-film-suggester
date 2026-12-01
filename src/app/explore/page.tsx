@@ -26,12 +26,11 @@ import { useGenreList } from "./hooks/useGenreList";
 import { useDiscoverResults } from "./hooks/useDiscoverResults";
 import { useTmdbSearch } from "./hooks/useTmdbSearch";
 import { useExplorePersistence } from "./hooks/useExplorePersistence";
-import { SearchSection } from "./components/SearchSection";
+import { SearchField, SearchResults } from "./components/Search";
+import { PageHeader } from "@/components/PageHeader";
 import { FiltersPanel } from "./components/FiltersPanel";
 import { ResultsSection } from "./components/ResultsSection";
 import styles from "./style.module.css";
-
-const PRESS_FEEDBACK_MS = 120;
 
 // This component renders client-side only (useSearchParams under Suspense),
 // so reading sessionStorage in a state initializer is safe.
@@ -55,7 +54,6 @@ function ExplorePageContent() {
   const [filters, setFilters] = useState<ExploreFilters>(restored?.filters ?? DEFAULT_FILTERS);
   const [maxYear] = useState(() => new Date().getFullYear());
   const [selectedItem, setSelectedItem] = useState<SearchResultData | null>(null);
-  const [pressedId, setPressedId] = useState<number | null>(null);
 
   const genres = useGenreList();
   const discover = useDiscoverResults(buildDiscoverQuery(filters), restored?.data ?? null);
@@ -69,10 +67,10 @@ function ExplorePageContent() {
     showToast(toast.message, toast.variant);
   };
 
-  const flashPressed = (tmdbId: number) => {
-    setPressedId(tmdbId);
-    window.setTimeout(() => setPressedId(null), PRESS_FEEDBACK_MS);
-  };
+  const activeCount =
+    filters.selectedGenres.length + (filters.releaseYear ? 1 : 0) + (filters.minVote ? 1 : 0) +
+    (filters.sortBy !== DEFAULT_FILTERS.sortBy ? 1 : 0);
+  const resetFilters = () => setFilters(DEFAULT_FILTERS);
 
   const handleSearchChange = (value: string) => {
     search.setQuery(value);
@@ -82,30 +80,21 @@ function ExplorePageContent() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.kicker}>Explore</p>
-          <h1 className={styles.title}>Find movies by your filters</h1>
-        </div>
-        <p className={styles.subtitle}>Mix and match genres, years, and ratings to discover something new.</p>
-      </header>
+      <PageHeader
+        title="Explore"
+        description="Search the whole catalogue, or narrow it down by genre, year and rating."
+      />
 
-      <SearchSection
+      <SearchField query={search.query} onQueryChange={handleSearchChange} />
+
+      <SearchResults
         query={search.query}
         results={search.results}
         loading={search.loading}
         error={search.error}
-        pressedId={pressedId}
         findExisting={findExisting}
-        onQueryChange={handleSearchChange}
-        onToggleWatchlist={(item) => {
-          flashPressed(item.tmdbId);
-          run(planWatchlistToggle(findExisting(item), item));
-        }}
-        onMarkWatched={(item) => {
-          flashPressed(item.tmdbId);
-          run(planMarkWatched(findExisting(item), item));
-        }}
+        onToggleWatchlist={(item) => run(planWatchlistToggle(findExisting(item), item))}
+        onMarkWatched={(item) => run(planMarkWatched(findExisting(item), item))}
         onOpenDetail={setSelectedItem}
       />
 
@@ -113,8 +102,10 @@ function ExplorePageContent() {
         genres={genres}
         filters={filters}
         maxYear={maxYear}
+        activeCount={activeCount}
         onToggleGenre={(id) => setFilters((f) => ({ ...f, selectedGenres: toggleGenre(f.selectedGenres, id) }))}
         onChange={(patch) => setFilters((f) => ({ ...f, ...patch }))}
+        onReset={resetFilters}
       />
 
       <ResultsSection
@@ -123,11 +114,14 @@ function ExplorePageContent() {
         loadingMore={discover.loadingMore}
         error={discover.error}
         hasMore={discover.page < discover.totalPages}
+        hasFilters={activeCount > 0}
         findExisting={findExisting}
         onOpen={(item) => router.push(`/detail/${item.type}/${item.tmdbId}`)}
         onToggleWatchlist={(item) => run(planWatchlistToggle(findExisting(item), item))}
         onMarkWatched={(item) => run(planMarkWatched(findExisting(item), item))}
         onLoadMore={discover.loadMore}
+        onRetry={discover.retry}
+        onReset={resetFilters}
       />
 
       <MovieDetailSheet movie={selectedItem} open={Boolean(selectedItem)} onClose={() => setSelectedItem(null)} />

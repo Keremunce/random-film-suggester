@@ -78,5 +78,7 @@ export function useDiscoverResults(queryString: string, initial: DiscoverPage | 
           ? "Failed to load more results. Please try again."
           : null,
     loadMore,
+    /** Re-request page 1 after a failure. */
+    retry: () => setFailedQuery(null),
   };
 }

@@ -158,13 +158,21 @@ describe("/api/media-detail", () => {
         credits: { cast: Array.from({ length: 8 }, (_, i) => ({ id: i, name: `C${i}`, character: "x", profile_path: null })) },
         recommendations: { results: [{ id: 2, name: "HotD", poster_path: null, first_air_date: "2022-08-21", vote_average: 8 }] },
         "watch/providers": { results: { US: { flatrate: [{ provider_name: "Max", logo_path: "/l.png" }] } } },
+        videos: {
+          results: [
+            { key: "teaser123", name: "Teaser", site: "YouTube", type: "Teaser" },
+            { key: "javascript:alert(1)", name: "Bad", site: "YouTube", type: "Trailer", official: true },
+            { key: "vimeo12345", name: "Vimeo", site: "Vimeo", type: "Trailer", official: true },
+            { key: "trailer_OK1", name: "Official Trailer", site: "YouTube", type: "Trailer", official: true },
+          ],
+        },
       }),
     );
     const res = await mediaDetail(req("/x"), params({ media_type: "tv", id: "1399" }));
     const body = await res.json();
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(upstreamUrl().searchParams.get("append_to_response")).toBe("credits,recommendations,watch/providers");
+    expect(upstreamUrl().searchParams.get("append_to_response")).toBe("credits,recommendations,watch/providers,videos");
     expect(body).toMatchObject({
       tmdbId: 1399,
       type: "tv",
@@ -175,5 +183,7 @@ describe("/api/media-detail", () => {
       recommendations: [{ tmdbId: 2, type: "tv", title: "HotD", releaseDate: "2022-08-21" }],
     });
     expect(body.cast).toHaveLength(5);
+    // Only a well-formed YouTube key is exposed; malformed and non-YouTube entries are ignored.
+    expect(body.trailer).toEqual({ key: "trailer_OK1", name: "Official Trailer" });
   });
 });

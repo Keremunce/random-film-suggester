@@ -2,15 +2,17 @@
 
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { ArrowLeft } from "@phosphor-icons/react/dist/csr/ArrowLeft";
+import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
+import { Star } from "@phosphor-icons/react/dist/csr/Star";
+import { X } from "@phosphor-icons/react/dist/csr/X";
+import Link from "next/link";
 import { BookmarkSimple } from "@phosphor-icons/react/dist/csr/BookmarkSimple";
 import { CheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
-import { Trash } from "@phosphor-icons/react/dist/csr/Trash";
 import { MovieContext } from "@/app/context/MovieContext";
 import { StarRating } from "@/components/StarRating";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/button";
 import { showToast } from "@/utils/showToast";
 import { generateId } from "@/utils/mediaActions";
 import styles from "./MovieDetailSheet.module.css";
@@ -68,6 +70,7 @@ type MovieDetailSheetProps = {
 };
 
 const POSTER_BASE = "https://image.tmdb.org/t/p/w500";
+const BACKDROP_BASE = "https://image.tmdb.org/t/p/w1280";
 
 
 const useIsMobile = () => {
@@ -149,6 +152,7 @@ export const MovieDetailSheet = ({ movie, open, onClose }: MovieDetailSheetProps
     if (existing) {
       if (existing.status === status) {
         dispatch({ type: "REMOVE_ITEM", payload: { id: existing.id } });
+        showToast("Removed from your list");
         return;
       }
       dispatch({ type: "UPDATE_ITEM", payload: { ...existing, status } });
@@ -178,130 +182,111 @@ export const MovieDetailSheet = ({ movie, open, onClose }: MovieDetailSheetProps
     dispatch({ type: "UPDATE_ITEM", payload: { ...existing, rating } });
   };
 
-  const year = detail?.releaseDate
-    ? new Date(detail.releaseDate).getFullYear()
-    : "N/A";
-
-  const posterUrl = detail?.posterPath
-    ? `${POSTER_BASE}${detail.posterPath}`
-    : "/images/poster-placeholder.svg";
+  const year = detail?.releaseDate ? new Date(detail.releaseDate).getFullYear() : null;
+  const posterUrl = detail?.posterPath ? `${POSTER_BASE}${detail.posterPath}` : "/images/poster-placeholder.svg";
+  const title = detail?.title ?? movie?.title ?? "";
+  const runtime = detail?.runtime
+    ? `${Math.floor(detail.runtime / 60) ? `${Math.floor(detail.runtime / 60)}h ` : ""}${detail.runtime % 60}m`
+    : null;
+  const isWatchlist = existing?.status === "watchlist";
+  const isWatched = existing?.status === "watched";
 
   const content = (
     <div className={styles.content}>
-      <div className={styles.header}>
-        <button type="button" className={styles.backButton} onClick={onClose}>
-          <ArrowLeft className={styles.backIcon} aria-hidden="true" />
+      <div className={styles.cover}>
+        {detail?.backdropPath && (
+          <Image src={`${BACKDROP_BASE}${detail.backdropPath}`} alt="" fill sizes="920px" className={styles.coverImage} />
+        )}
+        <div className={styles.coverScrim} aria-hidden="true" />
+        <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
+          <X weight="bold" aria-hidden="true" />
         </button>
-        <div className={styles.titleBlock}>
-          <h2 className={styles.title}>{detail?.title ?? movie?.title}</h2>
-          <div className={styles.meta}>
-            <span>{year}</span>
-            {detail?.runtime ? <span>• {detail.runtime} min</span> : null}
-            {detail?.voteAverage ? (
-              <span>• {detail.voteAverage.toFixed(1)}</span>
-            ) : null}
-          </div>
-        </div>
       </div>
 
-      {loading && <div className={styles.state}>Loading...</div>}
-      {error && <div className={styles.state}>{error}</div>}
-
-      {!loading && !error && detail && (
-        <div className={styles.body}>
-          <div className={styles.poster}>
-            <Image
-              src={posterUrl}
-              alt={detail.title}
-              fill
-              sizes="(max-width: 768px) 50vw, 240px"
-              className={styles.posterImage}
-            />
-          </div>
-
-          <div>
-            {detail.overview && (
-              <p className={styles.overview}>{detail.overview}</p>
-            )}
-
-            {detail.genres.length > 0 && (
-              <div className={styles.genres}>
-                {detail.genres.map((genre) => (
-                  <span key={genre} className={styles.genrePill}>
-                    {genre}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            <div className={styles.actions}>
-              <Button
-                type="button"
-                unstyled
-                className={`${styles.actionButton} ${
-                  existing?.status === "watchlist" ? styles.active : ""
-                }`}
-                onClick={() => handleAdd("watchlist")}
-              >
-                {existing?.status === "watchlist" ? (
-                  <>
-                    <Trash className={styles.buttonIcon} />
-                    Remove from Watchlist
-                  </>
-                ) : (
-                  <>
-                    <BookmarkSimple className={styles.buttonIcon} />
-                    Save to Watchlist
-                  </>
-                )}
-              </Button>
-              <Button
-                type="button"
-                unstyled
-                className={`${styles.actionButton} ${
-                  existing?.status === "watched" ? styles.active : ""
-                }`}
-                onClick={() => handleAdd("watched")}
-              >
-                {existing?.status === "watched" ? (
-                  <>
-                    <Trash className={styles.buttonIcon} />
-                    Remove from Watched
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle className={styles.buttonIcon} />
-                    Mark as Watched
-                  </>
-                )}
-              </Button>
-            </div>
-
-            <div className={styles.ratingBlock}>
-              <p className={styles.ratingLabel}>Your Rating</p>
-              {existing ? (
-                <StarRating value={existing.rating} onChange={handleRating} />
-              ) : (
-                <p className={styles.hint}>Save this item to rate it.</p>
-              )}
-            </div>
-          </div>
+      <div className={styles.body}>
+        <div className={styles.poster}>
+          {detail ? (
+            <Image src={posterUrl} alt="" fill sizes="(max-width: 767px) 30vw, 200px" className={styles.posterImage} />
+          ) : (
+            <div className={`${styles.posterSkeleton} skeleton`} />
+          )}
         </div>
-      )}
+
+        <div className={styles.info}>
+          <h2 className={styles.title}>{title}</h2>
+          {detail && (
+            <p className={styles.meta}>
+              {detail.type === "tv" && <span>Series</span>}
+              {year && <span>{year}</span>}
+              {runtime && <span>{runtime}</span>}
+              {detail.voteAverage ? (
+                <span className={styles.score}>
+                  <Star weight="fill" aria-hidden="true" />
+                  {detail.voteAverage.toFixed(1)}
+                </span>
+              ) : null}
+              {detail.genres.slice(0, 3).map((genre) => (
+                <span key={genre}>{genre}</span>
+              ))}
+            </p>
+          )}
+
+          {loading && (
+            <div className={styles.loadingLines} aria-busy="true" aria-label="Loading details">
+              <div className="skeleton" />
+              <div className="skeleton" />
+              <div className="skeleton" />
+            </div>
+          )}
+          {error && <p className={styles.error} role="alert">{error}</p>}
+
+          {detail && (
+            <>
+              {detail.overview && <p className={styles.overview}>{detail.overview}</p>}
+
+              <div className={styles.actions}>
+                <Button
+                  variant={existing ? "secondary" : "primary"}
+                  aria-pressed={isWatchlist}
+                  onClick={() => handleAdd("watchlist")}
+                >
+                  <BookmarkSimple weight={isWatchlist ? "fill" : "bold"} aria-hidden="true" />
+                  {isWatchlist ? "In watchlist" : isWatched ? "Move to watchlist" : "Add to watchlist"}
+                </Button>
+                <Button variant="secondary" aria-pressed={isWatched} onClick={() => handleAdd("watched")}>
+                  <CheckCircle weight={isWatched ? "fill" : "regular"} aria-hidden="true" />
+                  {isWatched ? "Watched" : "Mark watched"}
+                </Button>
+                <Link href={`/detail/${detail.type}/${detail.tmdbId}`} className={buttonClassName("ghost")} onClick={onClose}>
+                  Full details
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              </div>
+
+              {existing && (
+                <div className={styles.ratingBlock}>
+                  <span className={styles.ratingLabel}>Your rating</span>
+                  <StarRating value={existing.rating} onChange={handleRating} label={`Your rating for ${detail.title}`} />
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
-        <DrawerContent>{content}</DrawerContent>
+        <DrawerContent label={title}>{content}</DrawerContent>
       </Drawer>
     );
   }
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
-      <DialogContent>{content}</DialogContent>
+      <DialogContent label={title}>{content}</DialogContent>
     </Dialog>
   );
 };
