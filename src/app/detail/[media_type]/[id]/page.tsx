@@ -140,7 +140,7 @@ export default function MediaDetailPage() {
 
   const posterUrl = detail.posterPath
     ? `${POSTER_BASE}${detail.posterPath}`
-    : "https://via.placeholder.com/500x750?text=No+Poster";
+    : "/images/poster-placeholder.svg";
   const backdropUrl = detail.backdropPath
     ? `${BACKDROP_BASE}${detail.backdropPath}`
     : null;
@@ -280,7 +280,7 @@ export default function MediaDetailPage() {
             {detail.cast.map((member) => {
               const profileUrl = member.profilePath
                 ? `${PROFILE_BASE}${member.profilePath}`
-                : "https://via.placeholder.com/185x278?text=No+Photo";
+                : "/images/poster-placeholder.svg";
 
               return (
                 <div key={member.id} className={styles.castCard}>
@@ -312,7 +312,7 @@ export default function MediaDetailPage() {
             {detail.providers.map((provider) => {
               const logoUrl = provider.logoPath
                 ? `${PROVIDER_BASE}${provider.logoPath}`
-                : "https://via.placeholder.com/92x92?text=Logo";
+                : "/images/poster-placeholder.svg";
               return (
                 <div key={provider.name} className={styles.providerCard}>
                   <Image
@@ -344,7 +344,7 @@ export default function MediaDetailPage() {
             {detail.recommendations.slice(0, 12).map((item) => {
               const posterUrl = item.posterPath
                 ? `${POSTER_BASE}${item.posterPath}`
-                : "https://via.placeholder.com/342x513?text=No+Poster";
+                : "/images/poster-placeholder.svg";
               const recYear = item.releaseDate
                 ? new Date(item.releaseDate).getFullYear()
                 : "N/A";

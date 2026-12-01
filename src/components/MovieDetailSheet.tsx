@@ -200,7 +200,7 @@ export const MovieDetailSheet = ({ movie, open, onClose }: MovieDetailSheetProps
 
   const posterUrl = detail?.posterPath
     ? `${POSTER_BASE}${detail.posterPath}`
-    : "https://via.placeholder.com/500x750?text=No+Poster";
+    : "/images/poster-placeholder.svg";
 
   const content = (
     <div className={styles.content}>

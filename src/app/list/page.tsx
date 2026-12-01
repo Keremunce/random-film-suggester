@@ -497,7 +497,7 @@ export default function MyListPage() {
                 src={
                   suggestedItem.posterPath
                     ? `${POSTER_BASE}${suggestedItem.posterPath}`
-                    : "https://via.placeholder.com/342x513?text=No+Poster"
+                    : "/images/poster-placeholder.svg"
                 }
                 alt={suggestedItem.title}
                 fill

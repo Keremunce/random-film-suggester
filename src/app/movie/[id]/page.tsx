@@ -6,5 +6,5 @@ export default async function LegacyMovieDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  redirect(`/detail/movie/${id}`);
+  redirect(`/detail/movie/${encodeURIComponent(id)}`);
 }

@@ -46,7 +46,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
 
   const posterUrl = item.posterPath
     ? `${POSTER_BASE}${item.posterPath}`
-    : "https://via.placeholder.com/500x750?text=No+Poster";
+    : "/images/poster-placeholder.svg";
   const formatDate = (value: string | null) => {
     if (!value) return null;
     const date = new Date(value);

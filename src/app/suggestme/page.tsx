@@ -57,7 +57,7 @@ export default function SuggestMePage() {
 							src={
 								suggestion.posterPath
 									? `${POSTER_BASE}${suggestion.posterPath}`
-									: "https://via.placeholder.com/342x513?text=No+Poster"
+									: "/images/poster-placeholder.svg"
 							}
 							alt={suggestion.title}
 							width={342}

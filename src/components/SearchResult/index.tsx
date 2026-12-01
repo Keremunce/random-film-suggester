@@ -44,7 +44,7 @@ export const SearchResult: React.FC<SearchResultProps> = ({
 }) => {
   const posterUrl = posterPath
     ? `${POSTER_BASE}${posterPath}`
-    : "https://via.placeholder.com/154x231?text=No+Poster";
+    : "/images/poster-placeholder.svg";
 
   const year = releaseDate ? new Date(releaseDate).getFullYear() : "N/A";
   const starValue =

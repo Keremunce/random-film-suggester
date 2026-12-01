@@ -1,13 +1,27 @@
 import type { NextConfig } from "next";
 import { execFileSync } from "child_process";
-import path from "path";
 import packageJson from "./package.json";
 
-const commitSha =
-	process.env.NEXT_PUBLIC_GIT_COMMIT_SHA ??
-	execFileSync("git", ["rev-parse", "--short=7", "HEAD"], {
-		encoding: "utf8",
-	}).trim();
+const readCommitSha = () => {
+	try {
+		return execFileSync("git", ["rev-parse", "--short=7", "HEAD"], {
+			encoding: "utf8",
+			stdio: ["ignore", "pipe", "ignore"],
+		}).trim();
+	} catch {
+		// Building outside a git checkout (e.g. a container or tarball) must not fail.
+		return "unknown";
+	}
+};
+
+const commitSha = process.env.NEXT_PUBLIC_GIT_COMMIT_SHA ?? readCommitSha();
+
+const securityHeaders = [
+	{ key: "X-Content-Type-Options", value: "nosniff" },
+	{ key: "X-Frame-Options", value: "DENY" },
+	{ key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+	{ key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
 
 const nextConfig: NextConfig = {
 	env: {
@@ -22,34 +36,12 @@ const nextConfig: NextConfig = {
 				port: "",
 				pathname: "/t/p/**",
 			},
-			{
-				protocol: "https",
-				hostname: "via.placeholder.com",
-				port: "",
-				pathname: "/**",
-			},
 		],
 	},
 	reactStrictMode: true,
-	// Eğer Turbopack kullanıyorsan, aşağıdaki alias bölümü açılmalı
-	turbopack: {
-		resolveAlias: {
-			"@/components": "./src/components",
-			"@/lib": "./src/lib",
-			"@/context": "./src/context",
-			"@": "./src",
-		},
-	},
-	// Webpack (sonradan Turbopack devreye girmezse)
-	webpack(config) {
-		config.resolve.alias = {
-			...config.resolve.alias,
-			"@": path.resolve(__dirname, "src"),
-			"@/components": path.resolve(__dirname, "src/components"),
-			"@/lib": path.resolve(__dirname, "src/lib"),
-			"@/context": path.resolve(__dirname, "src/context"),
-		};
-		return config;
+	poweredByHeader: false,
+	async headers() {
+		return [{ source: "/:path*", headers: securityHeaders }];
 	},
 };
 

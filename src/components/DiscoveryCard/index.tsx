@@ -39,7 +39,7 @@ export const DiscoveryCard: React.FC<DiscoveryCardProps> = ({
 }) => {
   const posterUrl = item.posterPath
     ? `${POSTER_BASE}${item.posterPath}`
-    : "https://via.placeholder.com/342x513?text=No+Poster";
+    : "/images/poster-placeholder.svg";
 
   return (
     <article className={styles.card}>
