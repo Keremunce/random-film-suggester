@@ -1,4 +1,5 @@
-import { MediaItem } from "@/app/context/MovieContext";
+import type { MediaItem } from "@/app/context/MovieContext";
+import { isMediaItem, normalizeMediaItem } from "@/utils/mediaItem";
 
 export const importUtils = {
   /**
@@ -13,34 +14,18 @@ export const importUtils = {
         reader.onload = (e) => {
           try {
             const content = e.target?.result as string;
-            const data = JSON.parse(content);
+            const data: unknown = JSON.parse(content);
 
             // Validate structure
             if (!Array.isArray(data)) {
               throw new Error("Invalid file format: expected array");
             }
 
-            // Validate each item has required fields
-            const items = data as MediaItem[];
-            const isValid = items.every(
-              (item) =>
-                typeof item.id === "string" &&
-                typeof item.tmdbId === "number" &&
-                (item.type === "movie" || item.type === "tv") &&
-                typeof item.title === "string" &&
-                (item.status === "watched" || item.status === "watchlist") &&
-                (item.rating === null || typeof item.rating === "number") &&
-                typeof item.addedAt === "string" &&
-                (item.watchedAt === undefined ||
-                  item.watchedAt === null ||
-                  typeof item.watchedAt === "string")
-            );
-
-            if (!isValid) {
+            if (!data.every(isMediaItem)) {
               throw new Error("Invalid file structure: missing required fields");
             }
 
-            resolve(items.map((item) => ({ ...item, watchedAt: item.watchedAt ?? null })));
+            resolve(data.map(normalizeMediaItem));
           } catch (err) {
             const msg = err instanceof Error ? err.message : "Failed to parse JSON";
             reject(new Error(msg));

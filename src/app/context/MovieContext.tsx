@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useReducer, ReactNode, useEffect, useMemo, useState } from "react";
+import { isMediaItem, normalizeMediaItem } from "@/utils/mediaItem";
 
 // Local storage key
 const STORAGE_KEY = "rfs_media_items";
@@ -103,16 +104,27 @@ const MovieProvider = ({ children }: { children: ReactNode }) => {
 		try {
 			const raw = localStorage.getItem(STORAGE_KEY);
 			if (raw) {
-				const parsed = JSON.parse(raw) as MediaItem[];
-				const normalized = parsed.map((item) => ({
-					...item,
-					addedAt: item.addedAt ?? new Date().toISOString(),
-					watchedAt: item.watchedAt ?? null,
-				}));
-				dispatch({ type: "SET_ITEMS", payload: normalized });
+				const parsed: unknown = JSON.parse(raw);
+				if (!Array.isArray(parsed)) {
+					throw new Error("Stored media items are not an array");
+				}
+				const valid = parsed.filter(isMediaItem);
+				if (valid.length !== parsed.length) {
+					// Keep a copy of the original data before invalid entries are dropped on save.
+					localStorage.setItem(`${STORAGE_KEY}_backup`, raw);
+					console.warn(`Skipped ${parsed.length - valid.length} invalid stored media items`);
+				}
+				dispatch({ type: "SET_ITEMS", payload: valid.map(normalizeMediaItem) });
 			}
 		} catch (err) {
 			console.error("Failed to load media items from localStorage", err);
+			// Unreadable data: preserve it instead of letting the next save overwrite it.
+			try {
+				const raw = localStorage.getItem(STORAGE_KEY);
+				if (raw) localStorage.setItem(`${STORAGE_KEY}_backup`, raw);
+			} catch {
+				// Storage unavailable or full; nothing more we can do.
+			}
 		} finally {
 			setIsHydrated(true);
 		}
