@@ -106,7 +106,10 @@
   --gutter: clamp(1rem, 3.2vw, 2.5rem);
   --nav-h: 64px;
   --tabbar-h: 64px;
+  --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
 
   /* Motion */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -183,11 +186,17 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: calc(var(--nav-h) + var(--space-4));
+  scroll-padding-top: calc(var(--nav-h) + var(--safe-top) + var(--space-4));
+  /* overscroll and the area behind the iOS status bar stay dark */
+  background-color: var(--bg);
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   min-height: 100dvh;
+  /* landscape notch / Dynamic Island */
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
   font-family: var(--font-sans);
   font-size: var(--text-base);
   line-height: var(--leading-body);

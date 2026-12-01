@@ -181,7 +181,11 @@ export default function MediaDetailPage() {
         <div className={styles.scrim} aria-hidden="true" />
 
         <div className={styles.heroInner}>
-          <button type="button" className={styles.back} onClick={() => router.back()}>
+          <button
+            type="button"
+            className={styles.back}
+            onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))}
+          >
             <ArrowLeft weight="bold" aria-hidden="true" />
             Back
           </button>

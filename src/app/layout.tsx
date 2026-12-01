@@ -23,7 +23,15 @@ export const metadata: Metadata = {
 	description:
 		"Your personal movie and TV series tracker",
 	applicationName: "Media Tracker",
-	manifest: "/favicon/site.webmanifest",
+	// iOS home-screen web app: standalone, translucent status bar over the dark UI.
+	appleWebApp: {
+		capable: true,
+		title: "Media Tracker",
+		statusBarStyle: "black-translucent",
+	},
+	formatDetection: { telephone: false },
+	// Older iOS (< 16.4) only enters standalone mode with the legacy Apple tag.
+	other: { "apple-mobile-web-app-capable": "yes" },
 	icons: {
 		icon: [
 			{ url: "/favicon/favicon.ico" },

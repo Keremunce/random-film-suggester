@@ -2,7 +2,9 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  height: var(--nav-h);
+  /* sits under the translucent iOS status bar in standalone mode */
+  height: calc(var(--nav-h) + var(--safe-top));
+  padding-top: var(--safe-top);
   background: rgb(13 12 11 / 0.82);
   backdrop-filter: saturate(140%) blur(14px);
   -webkit-backdrop-filter: saturate(140%) blur(14px);
@@ -91,7 +93,7 @@
 /* Mobile: the same list becomes a labelled bottom tab bar */
 @media (max-width: 767px) {
   .bar {
-    height: 56px;
+    height: calc(56px + var(--safe-top));
   }
 
   .wordmark {
@@ -105,7 +107,7 @@
     bottom: 0;
     z-index: 60;
     height: calc(var(--tabbar-h) + var(--safe-bottom));
-    padding: 0 var(--space-2) var(--safe-bottom);
+    padding: 0 calc(var(--space-2) + var(--safe-right)) var(--safe-bottom) calc(var(--space-2) + var(--safe-left));
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 0;
