@@ -1,6 +1,15 @@
+import Image from "next/image";
+import Link from "next/link";
+import { DiceFive } from "@phosphor-icons/react/dist/csr/DiceFive";
+import { Sparkle } from "@phosphor-icons/react/dist/csr/Sparkle";
+import type { MediaItem } from "@/app/context/MovieContext";
+import { Button } from "@/components/ui/button";
 import styles from "../style.module.css";
 
+const POSTER_BASE = "https://image.tmdb.org/t/p/w342";
+
 type Props = {
+  item: MediaItem | null;
   locked: boolean;
   note: string | null;
   allowReroll: boolean;
@@ -9,57 +18,68 @@ type Props = {
   onReroll: () => void;
 };
 
-export function SuggestBanner({ locked, note, allowReroll, diceAnimating, onSuggest, onReroll }: Props) {
+/** "Can't decide?" — one unwatched film from the watchlist per day, one reroll. */
+export function SuggestBanner({ item, locked, note, allowReroll, diceAnimating, onSuggest, onReroll }: Props) {
   return (
-    <div className={styles.suggestBanner}>
-      <button type="button" className={styles.suggestButton} onClick={onSuggest} disabled={locked}>
-        <span className={styles.suggestText}>
-          <span className={styles.suggestTitle}>Suggest Me</span>
-          <span className={styles.suggestSubtitle}>
-            {locked ? "Locked for 24h. Come back later." : "One pick per 24h. One reroll max."}
-          </span>
-        </span>
-        <span className={styles.suggestOrnament} aria-hidden="true">
-          <svg viewBox="0 0 200 90" role="presentation">
-            <defs>
-              <linearGradient id="spark" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
-                <stop offset="100%" stopColor="#9ad1ff" stopOpacity="0.6" />
-              </linearGradient>
-            </defs>
-            <circle cx="38" cy="45" r="24" fill="url(#spark)" />
-            <circle cx="110" cy="22" r="10" fill="url(#spark)" />
-            <circle cx="150" cy="58" r="18" fill="url(#spark)" />
-            <path
-              d="M20 70 C60 40, 90 80, 150 30"
-              stroke="url(#spark)"
-              strokeWidth="6"
-              fill="none"
-              strokeLinecap="round"
+    <section className={styles.daily} aria-labelledby="daily-title">
+      {item ? (
+        <div className={styles.pick}>
+          <Link href={`/detail/${item.type}/${item.tmdbId}`} className={styles.pickPoster} aria-label={`Open ${item.title}`}>
+            <Image
+              src={item.posterPath ? `${POSTER_BASE}${item.posterPath}` : "/images/poster-placeholder.svg"}
+              alt=""
+              fill
+              sizes="96px"
+              className={styles.pickImage}
             />
-          </svg>
-        </span>
-      </button>
-      {note && (
-        <div className={styles.suggestNote} role="status">
-          <span>{note}</span>
-          <button
-            type="button"
-            className={`${styles.diceButton} ${diceAnimating ? styles.diceAnimating : ""}`}
-            onClick={onReroll}
-            aria-label="Use your one-time reroll"
-            title={allowReroll ? "Use a reroll" : "Reroll limit reached"}
-            disabled={!allowReroll}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3.5" y="3.5" width="17" height="17" rx="3.5" />
-              <circle cx="8" cy="8" r="1.6" />
-              <circle cx="12" cy="12" r="1.6" />
-              <circle cx="16" cy="16" r="1.6" />
-            </svg>
-          </button>
+          </Link>
+          <div className={styles.pickText}>
+            <p id="daily-title" className={styles.dailyEyebrow}>
+              Today&rsquo;s pick
+            </p>
+            <h2 className={styles.pickTitle}>
+              <Link href={`/detail/${item.type}/${item.tmdbId}`}>{item.title}</Link>
+            </h2>
+            <p className={styles.pickMeta}>
+              {item.type === "movie" ? "Film" : "Series"}
+              {item.releaseDate ? ` · ${new Date(item.releaseDate).getFullYear()}` : ""}
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div className={styles.dailyText}>
+          <h2 id="daily-title" className={styles.dailyTitle}>
+            Can&rsquo;t decide?
+          </h2>
+          <p className={styles.dailyCopy}>Matinee picks one unwatched film from your watchlist each day. One reroll allowed.</p>
         </div>
       )}
-    </div>
+
+      <div className={styles.dailyActions}>
+        {note && (
+          <p className={styles.dailyNote} role="status">
+            {note}
+          </p>
+        )}
+        <div className={styles.dailyButtons}>
+          {item && (
+            <Button
+              variant="secondary"
+              onClick={onReroll}
+              disabled={!allowReroll}
+              aria-label="Use your one-time reroll"
+              title={allowReroll ? "Use your one reroll" : "Reroll already used"}
+            >
+              <DiceFive weight="bold" className={diceAnimating ? styles.diceAnimating : ""} aria-hidden="true" />
+              Reroll
+            </Button>
+          )}
+          <Button onClick={onSuggest} disabled={locked}>
+            <Sparkle weight="fill" aria-hidden="true" />
+            {locked ? "Locked for today" : "Pick for me"}
+          </Button>
+        </div>
+      </div>
+    </section>
   );
 }

@@ -6,6 +6,10 @@ import { MovieContext } from "@/app/context/MovieContext";
 import { DiscoveryCard } from "@/components/DiscoveryCard";
 import { showToast } from "@/utils/showToast";
 import { findLibraryItem, planWatchlistToggle } from "@/utils/mediaActions";
+import { PageHeader } from "@/components/PageHeader";
+import { PosterGrid } from "@/components/PosterGrid";
+import { StateMessage } from "@/components/StateMessage";
+import { Button } from "@/components/ui/button";
 import styles from "./shared.module.css";
 
 type ApiItem = {
@@ -103,40 +107,55 @@ export function MovieCollectionPage({ title, subtitle, endpoint, errorMessage }:
     showToast(toast.message, toast.variant);
   };
 
+  const hasItems = collection.items.length > 0;
+
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>{title}</h1>
-        <p className={styles.subtitle}>{subtitle}</p>
-      </header>
+      <PageHeader eyebrow="Films" title={title} description={subtitle} />
 
-      {error && <div className={styles.status}>{error}</div>}
-      {loading && collection.items.length === 0 && <div className={styles.status}>Loading...</div>}
-
-      {collection.items.length > 0 && (
-        <div className={styles.grid}>
-          {collection.items.map((item) => (
-            <DiscoveryCard
-              key={`movie-${item.tmdbId}`}
-              item={item}
-              isSaved={findLibraryItem(state.items, item)?.status === "watchlist"}
-              onOpen={() => router.push(`/detail/movie/${item.tmdbId}`)}
-              onWatchlistAction={() => handleSave(item)}
-            />
-          ))}
-        </div>
+      {error && !hasItems ? (
+        <StateMessage
+          tone="error"
+          title={error}
+          action={
+            <Button variant="secondary" onClick={loadMore}>
+              Try again
+            </Button>
+          }
+        />
+      ) : !hasItems && loading ? (
+        <PosterGrid loading label={title} />
+      ) : !hasItems ? (
+        <StateMessage title="No films here yet" description="Check back soon." />
+      ) : (
+        <>
+          <PosterGrid label={title}>
+            {collection.items.map((item) => {
+              const saved = findLibraryItem(state.items, item);
+              return (
+                <DiscoveryCard
+                  key={`movie-${item.tmdbId}`}
+                  item={item}
+                  isSaved={saved?.status === "watchlist"}
+                  isWatched={saved?.status === "watched"}
+                  onOpen={() => router.push(`/detail/movie/${item.tmdbId}`)}
+                  onWatchlistAction={() => handleSave(item)}
+                />
+              );
+            })}
+          </PosterGrid>
+          {error && <StateMessage compact tone="error" title={error} />}
+          <div className={styles.loadMoreRow}>
+            {hasMore ? (
+              <Button variant="secondary" size="lg" onClick={loadMore} disabled={loading} aria-busy={loading}>
+                {loading ? "Loading…" : "Show more"}
+              </Button>
+            ) : (
+              <p className={styles.end}>You&rsquo;ve reached the end.</p>
+            )}
+          </div>
+        </>
       )}
-
-      <div className={styles.loadMoreRow}>
-        <button
-          type="button"
-          className={styles.loadMoreButton}
-          onClick={loadMore}
-          disabled={loading || !hasMore}
-        >
-          {loading ? "Loading..." : hasMore ? "Load More" : "No more results"}
-        </button>
-      </div>
     </div>
   );
 }

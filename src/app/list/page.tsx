@@ -1,6 +1,15 @@
 "use client";
 
 import { useContext, useMemo, useState } from "react";
+import Link from "next/link";
+import { MagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
+import { ArrowsClockwise } from "@phosphor-icons/react/dist/csr/ArrowsClockwise";
+import { DownloadSimple } from "@phosphor-icons/react/dist/csr/DownloadSimple";
+import { FilmReel } from "@phosphor-icons/react/dist/csr/FilmReel";
+import { PageHeader } from "@/components/PageHeader";
+import { StateMessage } from "@/components/StateMessage";
+import { buttonClassName } from "@/components/ui/button";
+import { showUndoToast } from "@/utils/showToast";
 import { MediaCard } from "@/components/MediaCard";
 import { MovieContext, type MediaItem } from "@/app/context/MovieContext";
 import { filterUtils, type StatusFilter, type TypeFilter } from "@/utils/filters";
@@ -21,7 +30,6 @@ import { useItemGenres } from "./hooks/useItemGenres";
 import { useListSelection } from "./hooks/useListSelection";
 import { useDailySuggestion } from "./hooks/useDailySuggestion";
 import { SuggestBanner } from "./components/SuggestBanner";
-import { SuggestedPick } from "./components/SuggestedPick";
 import { BulkActionBar } from "./components/BulkActionBar";
 import { Confetti } from "./components/Confetti";
 import styles from "./style.module.css";
@@ -65,7 +73,13 @@ export default function MyListPage() {
   const typeCounts = countByType(state.items, statusFilter);
 
   const updateItem = (item: MediaItem) => dispatch({ type: "UPDATE_ITEM", payload: item });
-  const removeItem = (id: string) => dispatch({ type: "REMOVE_ITEM", payload: { id } });
+  const removeItem = (id: string) => {
+    const removed = state.items.find((item) => item.id === id);
+    dispatch({ type: "REMOVE_ITEM", payload: { id } });
+    if (removed) {
+      showUndoToast(`Removed “${removed.title}”`, () => dispatch({ type: "ADD_ITEM", payload: removed }));
+    }
+  };
 
   const bulkSetStatus = (status: MediaItem["status"]) => {
     selection.selectedItems.forEach((item) => {
@@ -87,14 +101,35 @@ export default function MyListPage() {
     suggestion.reroll();
   };
 
+  const libraryEmpty = state.items.length === 0;
+
   return (
     <div className={styles.page}>
-      <div className={styles.header}>
-        <h1>My List</h1>
-        <p className={styles.count}>{sortedItems.length} items</p>
-      </div>
+      <PageHeader
+        title="My List"
+        description={
+          libraryEmpty
+            ? "Everything you save or watch lives here, on this device."
+            : `${counts.all} ${counts.all === 1 ? "title" : "titles"} · ${counts.watched} watched · ${counts.watchlist} to watch`
+        }
+        actions={
+          <>
+            {counts.watched > 0 && (
+              <Link href="/suggestme" className={buttonClassName("ghost", "sm")}>
+                <ArrowsClockwise weight="bold" aria-hidden="true" />
+                Rewatch a favourite
+              </Link>
+            )}
+            <Link href="/settings" className={buttonClassName("ghost", "sm")}>
+              <DownloadSimple weight="bold" aria-hidden="true" />
+              Import / export
+            </Link>
+          </>
+        }
+      />
 
       <SuggestBanner
+        item={suggestion.suggestedItem}
         locked={suggestion.locked}
         note={suggestion.note}
         allowReroll={suggestion.allowReroll}
@@ -103,131 +138,125 @@ export default function MyListPage() {
         onReroll={handleReroll}
       />
 
-      {suggestion.suggestedItem && <SuggestedPick item={suggestion.suggestedItem} />}
-
-      <div className={styles.searchRow}>
-        <input
-          type="text"
-          placeholder="Search in my list..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className={styles.searchInput}
+      {libraryEmpty ? (
+        <StateMessage
+          icon={<FilmReel />}
+          title="Your list is empty"
+          description="Save films from Discover or Explore with the bookmark button, or import a backup in Settings."
+          action={
+            <Link href="/" className={buttonClassName("primary")}>
+              Discover films
+            </Link>
+          }
         />
-      </div>
-
-      <div className={styles.filters}>
-        <div className={styles.filterGroup}>
-          <SegmentedControl
-            ariaLabel="Filter list by status"
-            value={statusFilter}
-            onChange={setStatusFilter}
-            className={styles.segmentedFull}
-            stretch
-            options={[
-              { value: "all", label: `All (${counts.all})` },
-              { value: "watched", label: `Watched (${counts.watched})` },
-              { value: "watchlist", label: `Watchlist (${counts.watchlist})` },
-              { value: "upcoming", label: `Upcoming (${counts.upcoming})` },
-            ]}
-          />
-        </div>
-
-        <div className={styles.filterGroup}>
-          <SegmentedControl
-            ariaLabel="Filter list by type"
-            value={typeFilter}
-            onChange={setTypeFilter}
-            className={styles.segmentedFull}
-            stretch
-            options={[
-              { value: "all", label: `All (${typeCounts.all})` },
-              { value: "movie", label: `Movies (${typeCounts.movies})` },
-              { value: "tv", label: `Series (${typeCounts.series})` },
-            ]}
-          />
-        </div>
-      </div>
-
-      <div className={styles.subcategoryFilters}>
-        <SegmentedControl
-          ariaLabel="Filter list by genre"
-          value={genreFilter}
-          onChange={setGenreFilter}
-          className={styles.subcategoryControl}
-          stretch
-          options={GENRE_FILTERS}
-        />
-        <div className={`${styles.filterGroup} ${styles.sortGroup}`}>
-          <Select value={sortBy} onValueChange={(value) => isListSort(value) && setSortBy(value)}>
-            <SelectContent ariaLabel="Sort list">
-              {LIST_SORT_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-      {genres.loading && genreFilter !== "all" && (
-        <p className={styles.genreStatus} role="status">
-          Loading {genreFilter} titles...
-        </p>
-      )}
-      {genres.error && (
-        <p className={styles.genreError} role="alert">
-          {genres.error}
-        </p>
-      )}
-
-      {sortedItems.length > 0 && (
-        <div className={styles.selectRow}>
-          <button type="button" className={styles.selectAllButton} onClick={selection.toggleAllVisible}>
-            {selection.allVisibleSelected ? "Clear selection" : "Select all"}
-          </button>
-        </div>
-      )}
-
-      {selection.selectedItems.length > 0 && (
-        <BulkActionBar
-          selectedCount={selection.selectedItems.length}
-          selectedWatchlistCount={selection.selectedItems.filter((i) => i.status === "watchlist").length}
-          onMarkWatched={() => bulkSetStatus("watched")}
-          onMarkUnwatched={() => bulkSetStatus("watchlist")}
-          onRemoveFromWatchlist={bulkRemoveFromWatchlist}
-          onClear={selection.clear}
-        />
-      )}
-
-      {sortedItems.length === 0 ? (
-        <div className={styles.empty}>
-          <p>
-            {genres.loading
-              ? `Finding ${genreFilter} titles...`
-              : genreFilter !== "all" && state.items.length > 0
-                ? `No ${genreFilter} titles match these filters`
-                : "No items in your list"}
-          </p>
-          <p className={styles.hint}>
-            {genreFilter !== "all" && state.items.length > 0
-              ? "Try another genre or adjust your filters"
-              : "Search and add movies or series to get started"}
-          </p>
-        </div>
       ) : (
-        <div className={styles.items}>
-          {sortedItems.map((item) => (
-            <MediaCard
-              key={item.id}
-              item={item}
-              onUpdate={updateItem}
-              onRemove={removeItem}
-              selectable
-              selected={selection.isSelected(item.id)}
-              onSelectChange={(checked) => selection.setSelected(item.id, checked)}
+        <>
+          <div className={styles.toolbar}>
+            <div className={styles.searchRow}>
+              <div className={styles.searchField}>
+                <MagnifyingGlass className={styles.searchIcon} aria-hidden="true" />
+                <input
+                  type="search"
+                  placeholder="Search your list"
+                  aria-label="Search your list"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  className={styles.searchInput}
+                />
+              </div>
+              <div className={styles.sort}>
+                <Select value={sortBy} onValueChange={(value) => isListSort(value) && setSortBy(value)}>
+                  <SelectContent ariaLabel="Sort list">
+                    {LIST_SORT_OPTIONS.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <SegmentedControl
+              ariaLabel="Filter list by status"
+              value={statusFilter}
+              onChange={setStatusFilter}
+              className={styles.statusTabs}
+              options={[
+                { value: "all", label: `All ${counts.all}` },
+                { value: "watchlist", label: `Watchlist ${counts.watchlist}` },
+                { value: "watched", label: `Watched ${counts.watched}` },
+                { value: "upcoming", label: `Upcoming ${counts.upcoming}` },
+              ]}
             />
-          ))}
-        </div>
+
+            <div className={styles.filterRow}>
+              <SegmentedControl
+                ariaLabel="Filter list by type"
+                value={typeFilter}
+                onChange={setTypeFilter}
+                options={[
+                  { value: "all", label: `All types` },
+                  { value: "movie", label: `Films ${typeCounts.movies}` },
+                  { value: "tv", label: `Series ${typeCounts.series}` },
+                ]}
+              />
+              <SegmentedControl ariaLabel="Filter list by genre" value={genreFilter} onChange={setGenreFilter} options={GENRE_FILTERS} />
+            </div>
+          </div>
+
+          <div className={styles.resultsBar}>
+            <p className={styles.count} aria-live="polite">
+              {genres.loading && genreFilter !== "all"
+                ? `Finding ${genreFilter} titles…`
+                : `${sortedItems.length} ${sortedItems.length === 1 ? "title" : "titles"}`}
+            </p>
+            {sortedItems.length > 0 && (
+              <button type="button" className={styles.selectAll} onClick={selection.toggleAllVisible}>
+                {selection.allVisibleSelected ? "Clear selection" : "Select all"}
+              </button>
+            )}
+          </div>
+
+          {genres.error && (
+            <p className={styles.inlineError} role="alert">
+              {genres.error}
+            </p>
+          )}
+
+          {sortedItems.length === 0 ? (
+            <StateMessage
+              title={genres.loading ? `Finding ${genreFilter} titles…` : "Nothing matches these filters"}
+              description={genres.loading ? undefined : "Try another status, type or genre, or clear the search."}
+            />
+          ) : (
+            <ul className={styles.grid} aria-label="Your titles">
+              {sortedItems.map((item) => (
+                <li key={item.id}>
+                  <MediaCard
+                    item={item}
+                    onUpdate={updateItem}
+                    onRemove={removeItem}
+                    selectable
+                    selected={selection.isSelected(item.id)}
+                    onSelectChange={(checked) => selection.setSelected(item.id, checked)}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {selection.selectedItems.length > 0 && (
+            <BulkActionBar
+              selectedCount={selection.selectedItems.length}
+              selectedWatchlistCount={selection.selectedItems.filter((i) => i.status === "watchlist").length}
+              onMarkWatched={() => bulkSetStatus("watched")}
+              onMarkUnwatched={() => bulkSetStatus("watchlist")}
+              onRemoveFromWatchlist={bulkRemoveFromWatchlist}
+              onClear={selection.clear}
+            />
+          )}
+        </>
       )}
 
       <Confetti active={confettiActive} />

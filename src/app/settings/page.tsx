@@ -2,11 +2,15 @@
 
 import React, { useContext, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FilmStrip } from "@phosphor-icons/react/dist/csr/FilmStrip";
-import { Television } from "@phosphor-icons/react/dist/csr/Television";
+import { DownloadSimple } from "@phosphor-icons/react/dist/csr/DownloadSimple";
+import { Trash } from "@phosphor-icons/react/dist/csr/Trash";
 import { UploadSimple } from "@phosphor-icons/react/dist/csr/UploadSimple";
 import { MovieContext } from "@/app/context/MovieContext";
 import { StatusModal } from "@/components/StatusModal";
+import { PageHeader } from "@/components/PageHeader";
+import { SegmentedControl } from "@/components/SegmentedControl";
+import { Button } from "@/components/ui/button";
+import { showToast } from "@/utils/showToast";
 import { exportUtils } from "@/utils/export";
 import { importUtils, selectNewImportedItems } from "@/utils/import";
 import styles from "./style.module.css";
@@ -21,6 +25,10 @@ export default function SettingsPage() {
   const router = useRouter();
   const { state, dispatch } = context;
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [exportFormat, setExportFormat] = useState<ExportFormat>("json");
+  const [exportScope, setExportScope] = useState<ExportFilter>("all");
+  const [dragging, setDragging] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
   const [modal, setModal] = useState<{
     open: boolean;
     variant: "success" | "error";
@@ -49,6 +57,15 @@ export default function SettingsPage() {
         variant: "error",
         title: "Nothing to export",
         description: "Your library is empty. Add items before exporting.",
+        actionLabel: "Go to My List",
+      });
+      return;
+    }
+    if (filter !== "all" && !state.items.some((i) => (filter === "movies" ? i.type === "movie" : i.type === "tv"))) {
+      openModal({
+        variant: "error",
+        title: "Nothing to export",
+        description: `You don't have any ${filter === "movies" ? "films" : "series"} saved yet.`,
         actionLabel: "Go to My List",
       });
       return;
@@ -91,7 +108,7 @@ export default function SettingsPage() {
       openModal({
         variant: "error",
         title: "Import failed",
-        description: `Import error: ${msg}`,
+        description: `${msg}. Choose a JSON backup exported from Matinee.`,
         actionLabel: "Try Again",
       });
     }
@@ -104,156 +121,135 @@ export default function SettingsPage() {
     }
   };
 
+  const handleDrop = (event: React.DragEvent) => {
+    event.preventDefault();
+    setDragging(false);
+    const file = event.dataTransfer.files?.[0];
+    if (file) handleImport(file);
+  };
+
   const itemCount = state.items.length;
-  const watchedCount = state.items.filter((i) => i.status === "watched").length;
-  const watchlistCount = state.items.filter((i) => i.status === "watchlist").length;
-  const movieCount = state.items.filter((i) => i.type === "movie").length;
-  const seriesCount = state.items.filter((i) => i.type === "tv").length;
+  const stats = [
+    { label: "Titles", value: itemCount },
+    { label: "Watched", value: state.items.filter((i) => i.status === "watched").length },
+    { label: "Watchlist", value: state.items.filter((i) => i.status === "watchlist").length },
+    { label: "Films", value: state.items.filter((i) => i.type === "movie").length },
+    { label: "Series", value: state.items.filter((i) => i.type === "tv").length },
+    { label: "Rated", value: state.items.filter((i) => i.rating !== null).length },
+  ];
 
   return (
     <div className={styles.page}>
-      <div className={styles.header}>
-        <h1>Settings & Data</h1>
-        <p>Manage your library</p>
-      </div>
+      <PageHeader title="Settings" description="Your library is stored in this browser. Back it up, move it to another device, or start over." />
 
-      {/* Stats */}
-      <section className={styles.section}>
-        <h2>Library Stats</h2>
-        <div className={styles.stats}>
-          <div className={styles.stat}>
-            <span className={styles.value}>{itemCount}</span>
-            <span className={styles.label}>Total</span>
-          </div>
-          <div className={styles.stat}>
-            <span className={styles.value}>{watchedCount}</span>
-            <span className={styles.label}>Watched</span>
-          </div>
-          <div className={styles.stat}>
-            <span className={styles.value}>{watchlistCount}</span>
-            <span className={styles.label}>Watchlist</span>
-          </div>
-          <div className={styles.stat}>
-            <span className={styles.value}>{movieCount}</span>
-            <span className={styles.label}>Movies</span>
-          </div>
-          <div className={styles.stat}>
-            <span className={styles.value}>{seriesCount}</span>
-            <span className={styles.label}>Series</span>
-          </div>
-        </div>
+      <section className={styles.section} aria-labelledby="stats-title">
+        <h2 id="stats-title" className={styles.sectionTitle}>
+          Library
+        </h2>
+        <dl className={styles.stats}>
+          {stats.map((stat) => (
+            <div key={stat.label} className={styles.stat}>
+              <dt>{stat.label}</dt>
+              <dd>{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      {/* Export */}
-      <section className={styles.section}>
-        <h2>Export Data</h2>
-        <p className={styles.desc}>Download your library as JSON or CSV</p>
-
-        <div className={styles.exportGrid}>
-          <div className={styles.formatBox}>
-            <h3>JSON Format</h3>
-            <p className={styles.note}>Full data with all fields</p>
-            <div className={styles.buttons}>
-              <button
-                onClick={() => handleExport("json", "all")}
-                className={styles.btn}
-              >
-                All Items
-              </button>
-              <button
-                onClick={() => handleExport("json", "movies")}
-                className={`${styles.btn} ${styles.btnSecondary}`}
-              >
-                <FilmStrip aria-hidden="true" />
-                Movies Only
-              </button>
-              <button
-                onClick={() => handleExport("json", "series")}
-                className={`${styles.btn} ${styles.btnSecondary}`}
-              >
-                <Television aria-hidden="true" />
-                Series Only
-              </button>
-            </div>
-          </div>
-
-          <div className={styles.formatBox}>
-            <h3>CSV Format</h3>
-            <p className={styles.note}>Spreadsheet friendly</p>
-            <div className={styles.buttons}>
-              <button
-                onClick={() => handleExport("csv", "all")}
-                className={styles.btn}
-              >
-                All Items
-              </button>
-              <button
-                onClick={() => handleExport("csv", "movies")}
-                className={`${styles.btn} ${styles.btnSecondary}`}
-              >
-                <FilmStrip aria-hidden="true" />
-                Movies Only
-              </button>
-              <button
-                onClick={() => handleExport("csv", "series")}
-                className={`${styles.btn} ${styles.btnSecondary}`}
-              >
-                <Television aria-hidden="true" />
-                Series Only
-              </button>
-            </div>
-          </div>
+      <section className={styles.section} aria-labelledby="export-title">
+        <div className={styles.sectionHead}>
+          <h2 id="export-title" className={styles.sectionTitle}>
+            Export
+          </h2>
+          <p className={styles.sectionText}>JSON keeps everything and can be imported again. CSV opens in spreadsheets.</p>
         </div>
-      </section>
-
-      {/* Import */}
-      <section className={styles.section}>
-        <h2>Import Data</h2>
-        <p className={styles.desc}>Upload a previously exported JSON file</p>
-
-        <div className={styles.uploadBox}>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".json"
-            onChange={handleFileSelect}
-            className={styles.fileInput}
-            id="file-input"
+        <div className={styles.exportRow}>
+          <SegmentedControl
+            ariaLabel="Export format"
+            value={exportFormat}
+            onChange={setExportFormat}
+            options={[
+              { value: "json", label: "JSON backup" },
+              { value: "csv", label: "CSV" },
+            ]}
           />
-          <label htmlFor="file-input" className={styles.uploadLabel}>
-            <span className={styles.icon} aria-hidden="true">
-              <UploadSimple />
-            </span>
-            <span className={styles.text}>
-              Click to select JSON file or drag and drop
-            </span>
-          </label>
+          <SegmentedControl
+            ariaLabel="What to export"
+            value={exportScope}
+            onChange={setExportScope}
+            options={[
+              { value: "all", label: "Everything" },
+              { value: "movies", label: "Films" },
+              { value: "series", label: "Series" },
+            ]}
+          />
+          <Button onClick={() => handleExport(exportFormat, exportScope)}>
+            <DownloadSimple weight="bold" aria-hidden="true" />
+            Download
+          </Button>
         </div>
-
-        <p className={styles.hint}>
-          Duplicates (same TMDB ID) will be skipped. Your existing items will not be removed.
-        </p>
       </section>
 
-      {/* Danger Zone */}
-      <section className={`${styles.section} ${styles.danger}`}>
-        <h2>Danger Zone</h2>
-        <button
-          onClick={() => {
-            if (
-              window.confirm(
-                "Are you sure? This will clear all items from your library. This cannot be undone."
-              )
-            ) {
-              dispatch({ type: "SET_ITEMS", payload: [] });
-              alert("Library cleared");
-            }
+      <section className={styles.section} aria-labelledby="import-title">
+        <div className={styles.sectionHead}>
+          <h2 id="import-title" className={styles.sectionTitle}>
+            Import
+          </h2>
+          <p className={styles.sectionText}>
+            Adds titles from a Matinee JSON backup. Titles already in your list are skipped; nothing is removed.
+          </p>
+        </div>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json,application/json"
+          onChange={handleFileSelect}
+          className="visually-hidden"
+          id="file-input"
+        />
+        <label
+          htmlFor="file-input"
+          className={`${styles.dropzone} ${dragging ? styles.dragging : ""}`}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
           }}
-          className={styles.dangerBtn}
+          onDragLeave={() => setDragging(false)}
+          onDrop={handleDrop}
         >
-          Clear All Data
-        </button>
+          <UploadSimple className={styles.dropIcon} aria-hidden="true" />
+          <span className={styles.dropTitle}>{dragging ? "Drop to import" : "Choose a backup file"}</span>
+          <span className={styles.dropHint}>or drag a .json file here</span>
+        </label>
       </section>
+
+      <section className={`${styles.section} ${styles.danger}`} aria-labelledby="danger-title">
+        <div className={styles.sectionHead}>
+          <h2 id="danger-title" className={styles.sectionTitle}>
+            Clear library
+          </h2>
+          <p className={styles.sectionText}>Removes every title, rating and date from this browser. Export a backup first.</p>
+        </div>
+        <Button variant="secondary" className={styles.dangerButton} onClick={() => setConfirmClear(true)} disabled={itemCount === 0}>
+          <Trash weight="bold" aria-hidden="true" />
+          Clear all data
+        </Button>
+      </section>
+
+      <StatusModal
+        open={confirmClear}
+        variant="confirm"
+        title={`Clear ${itemCount} ${itemCount === 1 ? "title" : "titles"}?`}
+        description="This removes your whole library from this browser and can't be undone."
+        actionLabel="Clear library"
+        closeLabel="Cancel"
+        onAction={() => {
+          dispatch({ type: "SET_ITEMS", payload: [] });
+          setConfirmClear(false);
+          showToast("Library cleared");
+        }}
+        onClose={() => setConfirmClear(false)}
+      />
 
       <StatusModal
         open={modal.open}
@@ -264,6 +260,7 @@ export default function SettingsPage() {
         onAction={() => {
           if (modal.actionLabel === "Try Again") {
             closeModal();
+            fileInputRef.current?.click();
             return;
           }
           closeModal();

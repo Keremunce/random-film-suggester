@@ -1,9 +1,13 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React from "react";
+import { CheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import styles from "./style.module.css";
 
-type StatusVariant = "success" | "error";
+type StatusVariant = "success" | "error" | "confirm";
 
 type StatusModalProps = {
   open: boolean;
@@ -13,8 +17,10 @@ type StatusModalProps = {
   actionLabel: string;
   onAction: () => void;
   onClose: () => void;
+  closeLabel?: string;
 };
 
+/** Small result / confirmation dialog built on the shared accessible Dialog. */
 export const StatusModal: React.FC<StatusModalProps> = ({
   open,
   variant,
@@ -23,60 +29,23 @@ export const StatusModal: React.FC<StatusModalProps> = ({
   actionLabel,
   onAction,
   onClose,
-}) => {
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
-
-  if (!open) return null;
-
-  return (
-    <div
-      className={styles.overlay}
-      role="presentation"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="status-modal-title"
-        className={`${styles.modal} ${styles[variant]}`}
-      >
-        <div className={styles.iconWrap} aria-hidden="true">
-          {variant === "success" ? (
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="10" />
-              <path d="M7 12l3 3 7-7" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="10" />
-              <path d="M8 8l8 8M16 8l-8 8" />
-            </svg>
-          )}
-        </div>
-        <div className={styles.content}>
-          <h2 id="status-modal-title" className={styles.title}>
-            {title}
-          </h2>
-          <p className={styles.description}>{description}</p>
-        </div>
-        <div className={styles.actions}>
-          <button type="button" className={styles.actionBtn} onClick={onAction}>
-            {actionLabel}
-          </button>
-          <button type="button" className={styles.closeBtn} onClick={onClose}>
-            Close
-          </button>
-        </div>
+  closeLabel = "Close",
+}) => (
+  <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+    <DialogContent className={styles.modal} label={title}>
+      <div className={`${styles.icon} ${styles[variant]}`} aria-hidden="true">
+        {variant === "success" ? <CheckCircle weight="fill" /> : <WarningCircle weight="fill" />}
       </div>
-    </div>
-  );
-};
+      <h2 className={styles.title}>{title}</h2>
+      <p className={styles.description}>{description}</p>
+      <div className={styles.actions}>
+        <Button variant="ghost" onClick={onClose}>
+          {closeLabel}
+        </Button>
+        <Button variant={variant === "confirm" ? "secondary" : "primary"} className={variant === "confirm" ? styles.destructive : ""} onClick={onAction}>
+          {actionLabel}
+        </Button>
+      </div>
+    </DialogContent>
+  </Dialog>
+);

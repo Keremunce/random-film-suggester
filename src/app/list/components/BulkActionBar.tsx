@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import styles from "../style.module.css";
 
 type Props = {
@@ -18,26 +19,23 @@ export function BulkActionBar({
   onClear,
 }: Props) {
   return (
-    <div className={styles.bulkBar}>
-      <p className={styles.bulkCount}>{selectedCount} selected</p>
+    <div className={styles.bulkBar} role="region" aria-label="Bulk actions">
+      <p className={styles.bulkCount} aria-live="polite">
+        {selectedCount} selected
+      </p>
       <div className={styles.bulkActions}>
-        <button type="button" className={styles.bulkButton} onClick={onMarkWatched}>
-          Mark as Watched
-        </button>
-        <button type="button" className={styles.bulkButton} onClick={onMarkUnwatched}>
-          Mark as Unwatched
-        </button>
-        <button
-          type="button"
-          className={styles.bulkButton}
-          onClick={onRemoveFromWatchlist}
-          disabled={selectedWatchlistCount === 0}
-        >
-          Remove from Watchlist
-        </button>
-        <button type="button" className={styles.bulkButtonGhost} onClick={onClear}>
-          Clear selection
-        </button>
+        <Button size="sm" variant="secondary" onClick={onMarkWatched}>
+          Mark watched
+        </Button>
+        <Button size="sm" variant="secondary" onClick={onMarkUnwatched}>
+          Mark unwatched
+        </Button>
+        <Button size="sm" variant="secondary" onClick={onRemoveFromWatchlist} disabled={selectedWatchlistCount === 0}>
+          Remove from watchlist
+        </Button>
+        <Button size="sm" variant="ghost" onClick={onClear}>
+          Clear
+        </Button>
       </div>
     </div>
   );

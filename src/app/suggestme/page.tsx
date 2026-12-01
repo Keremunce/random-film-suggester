@@ -4,6 +4,10 @@ import React, { useContext, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { MovieContext, MediaItem } from "@/app/context/MovieContext";
+import { Shuffle } from "@phosphor-icons/react/dist/csr/Shuffle";
+import { PageHeader } from "@/components/PageHeader";
+import { StateMessage } from "@/components/StateMessage";
+import { Button, buttonClassName } from "@/components/ui/button";
 import styles from "./style.module.css";
 
 const POSTER_BASE = "https://image.tmdb.org/t/p/w342";
@@ -27,69 +31,59 @@ export default function SuggestMePage() {
 
 	return (
 		<div className={styles.page}>
-			<div className={styles.header}>
-				<h1>Suggest Me</h1>
-				<p>Pick a random title from your watched list</p>
-			</div>
+			<PageHeader
+				eyebrow="Rewatch"
+				title="Suggest a favourite"
+				description="A random pick from the titles you've already watched — for nights when you want something familiar."
+			/>
 
-			{!suggestion && (
-				<div className={styles.empty}>
-					<p>No watched items yet.</p>
-					<Link href="/explore" className={styles.link}>
-						Explore movies & series
-					</Link>
-				</div>
-			)}
-
-			{suggestion && (
-				<div className={styles.card}>
+			{!suggestion ? (
+				<StateMessage
+					title="Nothing watched yet"
+					description="Mark a few titles as watched and Matinee will bring them back around."
+					action={
+						<Link href="/explore" className={buttonClassName("primary")}>
+							Explore films
+						</Link>
+					}
+				/>
+			) : (
+				<article key={suggestion.id} className={styles.card}>
 					<div className={styles.poster}>
 						<Image
-							src={
-								suggestion.posterPath
-									? `${POSTER_BASE}${suggestion.posterPath}`
-									: "/images/poster-placeholder.svg"
-							}
-							alt={suggestion.title}
-							width={342}
-							height={513}
+							src={suggestion.posterPath ? `${POSTER_BASE}${suggestion.posterPath}` : "/images/poster-placeholder.svg"}
+							alt=""
+							fill
+							sizes="(max-width: 767px) 40vw, 240px"
 							className={styles.posterImage}
 						/>
 					</div>
 					<div className={styles.info}>
-						<p className={styles.kicker}>
-							{suggestion.type === "movie" ? "Movie" : "Series"}
-						</p>
+						<p className={styles.kicker}>{suggestion.type === "movie" ? "Film" : "Series"}</p>
 						<h2 className={styles.title}>{suggestion.title}</h2>
 						<p className={styles.meta}>
-							{suggestion.releaseDate
-								? new Date(suggestion.releaseDate).getFullYear()
-								: "N/A"}
+							{suggestion.releaseDate ? new Date(suggestion.releaseDate).getFullYear() : "Year unknown"}
+							{suggestion.rating ? ` · you rated it ${suggestion.rating / 2}/5` : ""}
 						</p>
 						<div className={styles.actions}>
-							<button
-								type="button"
-								className={styles.refreshButton}
+							<Link href={`/detail/${suggestion.type}/${suggestion.tmdbId}`} className={buttonClassName("primary")}>
+								View details
+							</Link>
+							<Button
+								variant="secondary"
 								onClick={() => {
 									setSpin(true);
 									pickRandom();
 									setTimeout(() => setSpin(false), 400);
 								}}
+								disabled={watchedItems.length < 2}
 							>
-								<span className={`${styles.diceIcon} ${spin ? styles.rotate : ""}`}>
-									🎲
-								</span>
-								Suggest another
-							</button>
-							<Link
-								href={`/detail/${suggestion.type}/${suggestion.tmdbId}`}
-								className={styles.detailLink}
-							>
-								Open detail
-							</Link>
+								<Shuffle weight="bold" className={spin ? styles.rotate : ""} aria-hidden="true" />
+								Another one
+							</Button>
 						</div>
 					</div>
-				</div>
+				</article>
 			)}
 		</div>
 	);
