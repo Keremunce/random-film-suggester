@@ -12,6 +12,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { showToast } from "@/utils/showToast";
+import { generateId } from "@/utils/mediaActions";
 import styles from "./MovieDetailSheet.module.css";
 
 export type MovieSummary = {
@@ -68,8 +69,6 @@ type MovieDetailSheetProps = {
 
 const POSTER_BASE = "https://image.tmdb.org/t/p/w500";
 
-const generateId = () =>
-  `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
 const useIsMobile = () => {
   const [isMobile, setIsMobile] = useState(false);
@@ -111,47 +110,32 @@ export const MovieDetailSheet = ({ movie, open, onClose }: MovieDetailSheetProps
   if (!context) throw new Error("MovieContext not found");
   const { state, dispatch } = context;
 
-  const [detail, setDetail] = useState<Detail | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<{ key: string; detail: Detail | null; error: string | null } | null>(
+    null,
+  );
   const isMobile = useIsMobile();
 
-  useEffect(() => {
-    if (!open || !movie) return;
-    let isMounted = true;
+  const requestKey = open && movie ? `${movie.type}:${movie.tmdbId}` : null;
+  const current = requestKey && loaded?.key === requestKey ? loaded : null;
+  const detail = current?.detail ?? null;
+  const error = current?.error ?? null;
+  const loading = Boolean(requestKey) && !current;
 
-    const loadDetail = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const endpoint = `/api/media-detail/${movie.type}/${movie.tmdbId}`;
-        const res = await fetch(endpoint);
+  useEffect(() => {
+    if (!requestKey || !movie) return;
+    const controller = new AbortController();
+    fetch(`/api/media-detail/${movie.type}/${movie.tmdbId}`, { signal: controller.signal })
+      .then((res) => {
         if (!res.ok) throw new Error("Failed to load detail");
-        const data = (await res.json()) as MovieDetailApi | MediaDetailApi;
-        if (!isMounted) return;
-        setDetail(normalizeDetail(data));
-      } catch {
-        if (!isMounted) return;
-        setError("Failed to load details. Please try again.");
-      } finally {
-        if (!isMounted) return;
-        setLoading(false);
-      }
-    };
-
-    loadDetail();
-    return () => {
-      isMounted = false;
-    };
-  }, [movie, open]);
-
-  useEffect(() => {
-    if (!open) {
-      setDetail(null);
-      setError(null);
-      setLoading(false);
-    }
-  }, [open]);
+        return res.json() as Promise<MovieDetailApi | MediaDetailApi>;
+      })
+      .then((data) => setLoaded({ key: requestKey, detail: normalizeDetail(data), error: null }))
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setLoaded({ key: requestKey, detail: null, error: "Failed to load details. Please try again." });
+      });
+    return () => controller.abort();
+  }, [movie, requestKey]);
 
   const existing = useMemo(() => {
     if (!detail) return undefined;

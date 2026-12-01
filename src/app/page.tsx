@@ -7,6 +7,7 @@ import { DiscoveryCard } from "@/components/DiscoveryCard";
 import { Button } from "@/components/ui/button";
 import { MovieDetailSheet } from "@/components/MovieDetailSheet";
 import { showToast } from "@/utils/showToast";
+import { generateId } from "@/utils/mediaActions";
 import styles from "./page.module.css";
 
 type MediaItem = {
@@ -23,9 +24,6 @@ type GenreCount = {
   name: string;
   count: number;
 };
-
-const generateId = () =>
-  `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
 export default function HomePage() {
   const context = useContext(MovieContext);

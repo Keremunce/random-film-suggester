@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { useContext, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { MovieContext, MediaItem } from "@/app/context/MovieContext";
@@ -17,22 +17,13 @@ export default function SuggestMePage() {
 		() => state.items.filter((item) => item.status === "watched"),
 		[state.items],
 	);
-	const [suggestion, setSuggestion] = useState<MediaItem | null>(null);
+	// A random position in [0, 1) mapped onto the watched list; reshuffled on demand.
+	const [pickPosition, setPickPosition] = useState(() => Math.random());
 	const [spin, setSpin] = useState(false);
+	const suggestion: MediaItem | null =
+		watchedItems.length > 0 ? watchedItems[Math.floor(pickPosition * watchedItems.length)] : null;
 
-	const pickRandom = useCallback(() => {
-		if (watchedItems.length === 0) {
-			setSuggestion(null);
-			return;
-		}
-		const next =
-			watchedItems[Math.floor(Math.random() * watchedItems.length)];
-		setSuggestion(next);
-	}, [watchedItems]);
-
-	useEffect(() => {
-		pickRandom();
-	}, [pickRandom]);
+	const pickRandom = () => setPickPosition(Math.random());
 
 	return (
 		<div className={styles.page}>

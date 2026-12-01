@@ -10,6 +10,7 @@ import { BookmarkSimple } from "@phosphor-icons/react/dist/csr/BookmarkSimple";
 import { CheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { Trash } from "@phosphor-icons/react/dist/csr/Trash";
 import { StarRating } from "@/components/StarRating";
+import { generateId } from "@/utils/mediaActions";
 import styles from "./style.module.css";
 
 type MovieDetail = {
@@ -39,9 +40,6 @@ const POSTER_BASE = "https://image.tmdb.org/t/p/w500";
 const BACKDROP_BASE = "https://image.tmdb.org/t/p/w1280";
 const PROFILE_BASE = "https://image.tmdb.org/t/p/w500";
 const PROVIDER_BASE = "https://image.tmdb.org/t/p/w92";
-
-const generateId = () =>
-  `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
 const formatDate = (value: string | null | undefined) => {
   if (!value) return null;
