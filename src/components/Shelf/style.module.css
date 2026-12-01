@@ -1,0 +1,128 @@
+.shelf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.heading {
+  min-width: 0;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  font-variation-settings: "opsz" 36;
+  letter-spacing: -0.015em;
+}
+
+.description {
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  color: var(--text-3);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-shrink: 0;
+}
+
+.seeAll {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 32px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-2);
+  transition: color var(--dur-fast) var(--ease-out), gap var(--dur-fast) var(--ease-out);
+}
+
+.seeAll:hover {
+  color: var(--accent-hover);
+  gap: var(--space-2);
+}
+
+.arrows {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.arrow:hover {
+  background: var(--hover);
+  color: var(--text-1);
+}
+
+.track {
+  --item-w: clamp(132px, 15vw, 188px);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--item-w);
+  gap: var(--space-4);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  /* bleed to the viewport edge while staying aligned with the page grid */
+  margin-inline: calc(var(--gutter) * -1);
+  padding: var(--space-2) var(--gutter) var(--space-3);
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.track:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent-line);
+  border-radius: 0;
+}
+
+.item {
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+.skeletonPoster {
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-sm);
+}
+
+.skeletonLine {
+  height: 12px;
+  width: 70%;
+  margin-top: var(--space-3);
+  border-radius: var(--radius-xs);
+}
+
+@media (max-width: 767px) {
+  .arrows {
+    display: none;
+  }
+
+  .track {
+    --item-w: 38vw;
+    gap: var(--space-3);
+  }
+}

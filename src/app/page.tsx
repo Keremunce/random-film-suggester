@@ -1,408 +1,204 @@
 "use client";
 
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, { useContext, useMemo, useState } from "react";
 import Link from "next/link";
 import { MovieContext } from "@/app/context/MovieContext";
 import { DiscoveryCard } from "@/components/DiscoveryCard";
-import { Button } from "@/components/ui/button";
 import { MovieDetailSheet } from "@/components/MovieDetailSheet";
+import { Shelf } from "@/components/Shelf";
+import { StateMessage } from "@/components/StateMessage";
+import { buttonClassName } from "@/components/ui/button";
+import { useMediaList, type MediaListItem } from "@/hooks/useMediaList";
+import { findLibraryItem, planWatchlistToggle, type MediaSummary } from "@/utils/mediaActions";
 import { showToast } from "@/utils/showToast";
-import { generateId } from "@/utils/mediaActions";
+import { TonightsPick } from "./home/TonightsPick";
+import { useTonightsPick } from "./home/useTonightsPick";
+import { useTasteRecommendations } from "./home/useTasteRecommendations";
 import styles from "./page.module.css";
 
-type MediaItem = {
-  tmdbId: number;
-  type: "movie" | "tv";
-  title: string;
-  posterPath: string | null;
-  releaseDate: string | null;
-  voteAverage: number | null;
-};
-
-type GenreCount = {
-  id: number;
-  name: string;
-  count: number;
-};
+const SHELF_SIZE = 16;
 
 export default function HomePage() {
   const context = useContext(MovieContext);
   if (!context) throw new Error("MovieContext not found");
-
   const { state, dispatch } = context;
 
-  const [trending, setTrending] = useState<MediaItem[]>([]);
-  const [trendingLoading, setTrendingLoading] = useState(true);
-  const [trendingError, setTrendingError] = useState<string | null>(null);
+  const [currentYear] = useState(() => new Date().getFullYear());
+  const [selectedItem, setSelectedItem] = useState<MediaListItem | null>(null);
 
-  const [newReleases, setNewReleases] = useState<MediaItem[]>([]);
-  const [newReleasesLoading, setNewReleasesLoading] = useState(true);
-  const [newReleasesError, setNewReleasesError] = useState<string | null>(null);
+  const trending = useMediaList("/api/trending", "Couldn't load what's trending.");
+  const newReleases = useMediaList("/api/new-releases", "Couldn't load new releases.");
+  const thisYear = useMediaList(`/api/discover?primary_release_year=${currentYear}`, "Couldn't load this year's films.");
+  const upcoming = useMediaList("/api/upcoming", "Couldn't load upcoming films.");
+  const topRated = useMediaList("/api/top-rated", "Couldn't load top rated films.");
 
-  const [topRated, setTopRated] = useState<MediaItem[]>([]);
-  const [topRatedLoading, setTopRatedLoading] = useState(true);
-  const [topRatedError, setTopRatedError] = useState<string | null>(null);
-
-  const [moviesThisYear, setMoviesThisYear] = useState<MediaItem[]>([]);
-  const [moviesThisYearLoading, setMoviesThisYearLoading] = useState(true);
-  const [moviesThisYearError, setMoviesThisYearError] = useState<string | null>(null);
-
-  const [upcomingMovies, setUpcomingMovies] = useState<MediaItem[]>([]);
-  const [upcomingMoviesLoading, setUpcomingMoviesLoading] = useState(true);
-  const [upcomingMoviesError, setUpcomingMoviesError] = useState<string | null>(null);
-
-  const [tasteRecommendations, setTasteRecommendations] = useState<MediaItem[]>([]);
-  const [tasteGenres, setTasteGenres] = useState<GenreCount[]>([]);
-  const [tasteLoading, setTasteLoading] = useState(false);
-  const [tasteError, setTasteError] = useState<string | null>(null);
-  const [selectedItem, setSelectedItem] = useState<MediaItem | null>(null);
   const watchlistMovieIds = useMemo(
-    () =>
-      state.items
-        .filter((item) => item.status === "watchlist" && item.type === "movie")
-        .map((item) => item.tmdbId),
-    [state.items]
+    () => state.items.filter((i) => i.status === "watchlist" && i.type === "movie").map((i) => i.tmdbId),
+    [state.items],
   );
+  const taste = useTasteRecommendations(watchlistMovieIds);
 
-  useEffect(() => {
-    let isMounted = true;
-    const currentYear = new Date().getFullYear();
-
-    const loadTrending = async () => {
-      try {
-        setTrendingLoading(true);
-        setTrendingError(null);
-        const res = await fetch("/api/trending");
-        if (!res.ok) throw new Error("Failed to load trending");
-        const data = await res.json();
-        if (!isMounted) return;
-        setTrending(data.results || []);
-      } catch {
-        if (!isMounted) return;
-        setTrendingError("Failed to load trending picks.");
-      } finally {
-        if (!isMounted) return;
-        setTrendingLoading(false);
-      }
-    };
-
-    const loadNewReleases = async () => {
-      try {
-        setNewReleasesLoading(true);
-        setNewReleasesError(null);
-        const res = await fetch("/api/new-releases");
-        if (!res.ok) throw new Error("Failed to load new releases");
-        const data = await res.json();
-        if (!isMounted) return;
-        setNewReleases(data.results || []);
-      } catch {
-        if (!isMounted) return;
-        setNewReleasesError("Failed to load new releases.");
-      } finally {
-        if (!isMounted) return;
-        setNewReleasesLoading(false);
-      }
-    };
-
-    const loadMoviesThisYear = async () => {
-      try {
-        setMoviesThisYearLoading(true);
-        setMoviesThisYearError(null);
-        const res = await fetch(`/api/discover?primary_release_year=${currentYear}`);
-        if (!res.ok) throw new Error("Failed to load movies this year");
-        const data = await res.json();
-        if (!isMounted) return;
-        setMoviesThisYear(data.results || []);
-      } catch {
-        if (!isMounted) return;
-        setMoviesThisYearError("Failed to load movies this year.");
-      } finally {
-        if (!isMounted) return;
-        setMoviesThisYearLoading(false);
-      }
-    };
-
-    const loadUpcomingMovies = async () => {
-      try {
-        setUpcomingMoviesLoading(true);
-        setUpcomingMoviesError(null);
-        const res = await fetch("/api/upcoming");
-        if (!res.ok) throw new Error("Failed to load upcoming movies");
-        const data = await res.json();
-        if (!isMounted) return;
-        setUpcomingMovies(data.results || []);
-      } catch {
-        if (!isMounted) return;
-        setUpcomingMoviesError("Failed to load upcoming movies.");
-      } finally {
-        if (!isMounted) return;
-        setUpcomingMoviesLoading(false);
-      }
-    };
-
-    const loadTopRated = async () => {
-      try {
-        setTopRatedLoading(true);
-        setTopRatedError(null);
-        const res = await fetch("/api/top-rated");
-        if (!res.ok) throw new Error("Failed to load top rated");
-        const data = await res.json();
-        if (!isMounted) return;
-        setTopRated(data.results || []);
-      } catch {
-        if (!isMounted) return;
-        setTopRatedError("Failed to load top rated movies.");
-      } finally {
-        if (!isMounted) return;
-        setTopRatedLoading(false);
-      }
-    };
-
-    loadTrending();
-    loadNewReleases();
-    loadMoviesThisYear();
-    loadUpcomingMovies();
-    loadTopRated();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    const loadTaste = async () => {
-      if (watchlistMovieIds.length === 0) {
-        setTasteGenres([]);
-        setTasteRecommendations([]);
-        setTasteError(null);
-        setTasteLoading(false);
-        return;
-      }
-
-      try {
-        setTasteLoading(true);
-        setTasteError(null);
-        const idsParam = watchlistMovieIds.slice(0, 12).join(",");
-        const res = await fetch(`/api/movie-genres?ids=${encodeURIComponent(idsParam)}`);
-        if (!res.ok) throw new Error("Failed to load watchlist genres");
-        const data = await res.json();
-        const counts = new Map<number, GenreCount>();
-
-        (data.results || []).forEach((entry: { genres: { id: number; name: string }[] }) => {
-          entry.genres.forEach((genre) => {
-            const current = counts.get(genre.id);
-            if (current) {
-              counts.set(genre.id, { ...current, count: current.count + 1 });
-            } else {
-              counts.set(genre.id, { id: genre.id, name: genre.name, count: 1 });
-            }
-          });
-        });
-
-        const sortedGenres = Array.from(counts.values()).sort((a, b) => b.count - a.count);
-        const topGenres = sortedGenres.slice(0, 3);
-        if (!isMounted) return;
-        setTasteGenres(topGenres);
-
-        if (topGenres.length === 0) {
-          setTasteRecommendations([]);
-          return;
-        }
-
-        const genreIds = topGenres.map((genre) => genre.id).join(",");
-        const discoverRes = await fetch(`/api/discover?with_genres=${genreIds}`);
-        if (!discoverRes.ok) throw new Error("Failed to load personalized picks");
-        const discoverData = await discoverRes.json();
-        if (!isMounted) return;
-        setTasteRecommendations(discoverData.results || []);
-      } catch {
-        if (!isMounted) return;
-        setTasteError("Failed to build personalized picks.");
-        setTasteRecommendations([]);
-      } finally {
-        if (!isMounted) return;
-        setTasteLoading(false);
-      }
-    };
-
-    loadTaste();
-    return () => {
-      isMounted = false;
-    };
-  }, [watchlistMovieIds]);
-
-  const getExistingItem = (tmdbId: number, type: "movie" | "tv") =>
-    state.items.find((item) => item.tmdbId === tmdbId && item.type === type);
-
-  const handleSave = (item: MediaItem) => {
-    const existing = getExistingItem(item.tmdbId, item.type);
-    if (existing?.status === "watchlist") {
-      dispatch({ type: "REMOVE_ITEM", payload: { id: existing.id } });
-      showToast("Removed from Watchlist");
-      return;
-    }
-    if (existing) {
-      dispatch({ type: "UPDATE_ITEM", payload: { ...existing, status: "watchlist" } });
-      showToast("Added to Watchlist");
-      return;
-    }
-
-    dispatch({
-      type: "ADD_ITEM",
-      payload: {
-        id: generateId(),
-        tmdbId: item.tmdbId,
-        type: item.type,
-        title: item.title,
-        posterPath: item.posterPath,
-        releaseDate: item.releaseDate,
-        status: "watchlist",
-        rating: null,
-        addedAt: new Date().toISOString(),
-      },
+  // Tonight's pick: popular or acclaimed titles the user hasn't watched yet.
+  const watchedKeys = useMemo(
+    () => new Set(state.items.filter((i) => i.status === "watched").map((i) => `${i.type}:${i.tmdbId}`)),
+    [state.items],
+  );
+  const pool = useMemo(() => {
+    const seen = new Set<string>();
+    return [...trending.items, ...topRated.items].filter((item) => {
+      const key = `${item.type}:${item.tmdbId}`;
+      if (!item.posterPath || watchedKeys.has(key) || seen.has(key)) return false;
+      seen.add(key);
+      return true;
     });
-    showToast("Added to Watchlist");
+  }, [trending.items, topRated.items, watchedKeys]);
+  const pick = useTonightsPick(pool);
+
+  const toggleWatchlist = (media: MediaSummary) => {
+    const { action, toast } = planWatchlistToggle(findLibraryItem(state.items, media), media);
+    if (action) dispatch(action);
+    showToast(toast.message, toast.variant);
   };
 
-  const renderCard = (item: MediaItem) => {
-    const existing = getExistingItem(item.tmdbId, item.type);
-    return (
+  const renderCards = (items: MediaListItem[]) =>
+    items.slice(0, SHELF_SIZE).map((item) => (
       <DiscoveryCard
         key={`${item.type}-${item.tmdbId}`}
         item={item}
-        isSaved={existing?.status === "watchlist"}
+        isSaved={findLibraryItem(state.items, item)?.status === "watchlist"}
+        isWatched={findLibraryItem(state.items, item)?.status === "watched"}
         onOpen={() => setSelectedItem(item)}
-        onWatchlistAction={() => handleSave(item)}
+        onWatchlistAction={() => toggleWatchlist(item)}
       />
-    );
-  };
+    ));
+
+  const heroFailed = !pick.detail && trending.error && topRated.error;
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.kicker}>Discovery Hub</p>
-          <h1 className={styles.title}>Find your next watch</h1>
-          <p className={styles.subtitle}>
-            Browse what’s trending, new in theaters and on TV, and top-rated films.
-          </p>
+      {heroFailed ? (
+        <div className={styles.heroFallback}>
+          <StateMessage
+            tone="error"
+            title="We couldn't reach the film catalogue"
+            description="Check your connection, then try again."
+            action={
+              <button
+                type="button"
+                className={buttonClassName("secondary")}
+                onClick={() => {
+                  trending.retry();
+                  topRated.retry();
+                }}
+              >
+                Try again
+              </button>
+            }
+          />
         </div>
-        <Link href="/explore" className={styles.exploreLink}>
-          Explore filters
-        </Link>
-      </header>
+      ) : (
+        <TonightsPick
+          detail={pick.detail}
+          shownKey={pick.shownKey}
+          loading={pick.loading}
+          canShuffle={pick.canShuffle}
+          isSaved={pick.detail ? findLibraryItem(state.items, pick.detail)?.status === "watchlist" : false}
+          onShuffle={pick.shuffle}
+          onToggleSave={toggleWatchlist}
+        />
+      )}
 
-      <section className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <h2>Trending This Week</h2>
-          <p>Across movies and series</p>
-        </div>
-        {trendingError && <div className={styles.error}>{trendingError}</div>}
-        {trendingLoading && <div className={styles.loading}>Loading...</div>}
-        {!trendingLoading && (
-          <div className={styles.grid}>{trending.slice(0, 12).map(renderCard)}</div>
-        )}
-      </section>
+      <div className={styles.shelves}>
+        <Shelf
+          title="Trending this week"
+          description="What everyone is watching right now"
+          itemCount={Math.min(trending.items.length, SHELF_SIZE)}
+          loading={trending.loading}
+          error={trending.error}
+          onRetry={trending.retry}
+        >
+          {renderCards(trending.items)}
+        </Shelf>
 
-      <section className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <h2>New Releases</h2>
-          <p>Fresh in theaters and on the air</p>
-        </div>
-        {newReleasesError && <div className={styles.error}>{newReleasesError}</div>}
-        {newReleasesLoading && <div className={styles.loading}>Loading...</div>}
-        {!newReleasesLoading && (
-          <div className={styles.grid}>{newReleases.slice(0, 12).map(renderCard)}</div>
-        )}
-      </section>
+        <Shelf
+          title="New releases"
+          description="Fresh in theaters and on the air"
+          itemCount={Math.min(newReleases.items.length, SHELF_SIZE)}
+          loading={newReleases.loading}
+          error={newReleases.error}
+          onRetry={newReleases.retry}
+        >
+          {renderCards(newReleases.items)}
+        </Shelf>
 
-      <section className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <h2>Movies This Year</h2>
-          <p>Fresh releases from this year</p>
-        </div>
-        {moviesThisYearError && <div className={styles.error}>{moviesThisYearError}</div>}
-        {moviesThisYearLoading && <div className={styles.loading}>Loading...</div>}
-        {!moviesThisYearLoading && (
-          <div className={styles.grid}>{moviesThisYear.slice(0, 12).map(renderCard)}</div>
-        )}
-        <div className={styles.seeMoreRow}>
-          <Button variant="outline" asChild>
-            <Link href="/movies/this-year">See More</Link>
-          </Button>
-        </div>
-      </section>
+        <Shelf
+          title={taste.genres.length ? `For you: ${taste.genres.map((g) => g.name).join(", ")}` : "Picked for your taste"}
+          description="Based on the genres in your watchlist"
+          itemCount={Math.min(taste.items.length, SHELF_SIZE)}
+          loading={taste.loading}
+          error={taste.error}
+          empty={
+            <StateMessage
+              compact
+              title={taste.enabled ? "No matches yet" : "Save a few films to personalise this row"}
+              description={
+                taste.enabled
+                  ? "Add more films to your watchlist and we'll find similar ones."
+                  : "Tap the bookmark on any poster and Matinee will learn what you like."
+              }
+            />
+          }
+        >
+          {renderCards(taste.items)}
+        </Shelf>
 
-      <section className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <h2>Upcoming Movies</h2>
-          <p>Movies arriving soon</p>
-        </div>
-        {upcomingMoviesError && <div className={styles.error}>{upcomingMoviesError}</div>}
-        {upcomingMoviesLoading && <div className={styles.loading}>Loading...</div>}
-        {!upcomingMoviesLoading && (
-          <div className={styles.grid}>{upcomingMovies.slice(0, 12).map(renderCard)}</div>
-        )}
-        <div className={styles.seeMoreRow}>
-          <Button variant="outline" asChild>
-            <Link href="/movies/upcoming">See More</Link>
-          </Button>
-        </div>
-      </section>
+        <Shelf
+          title={`Released in ${currentYear}`}
+          seeAllHref="/movies/this-year"
+          itemCount={Math.min(thisYear.items.length, SHELF_SIZE)}
+          loading={thisYear.loading}
+          error={thisYear.error}
+          onRetry={thisYear.retry}
+        >
+          {renderCards(thisYear.items)}
+        </Shelf>
 
-      <section className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <h2>Top Rated Movies</h2>
-          <p>The crowd favorites</p>
-        </div>
-        {topRatedError && <div className={styles.error}>{topRatedError}</div>}
-        {topRatedLoading && <div className={styles.loading}>Loading...</div>}
-        {!topRatedLoading && (
-          <div className={styles.grid}>{topRated.slice(0, 12).map(renderCard)}</div>
-        )}
-        <div className={styles.seeMoreRow}>
-          <Button variant="outline" asChild>
-            <Link href="/movies/top-rated">See More</Link>
-          </Button>
-        </div>
-      </section>
+        <Shelf
+          title="Coming soon"
+          description="Films arriving in theaters"
+          seeAllHref="/movies/upcoming"
+          itemCount={Math.min(upcoming.items.length, SHELF_SIZE)}
+          loading={upcoming.loading}
+          error={upcoming.error}
+          onRetry={upcoming.retry}
+        >
+          {renderCards(upcoming.items)}
+        </Shelf>
 
-      <section className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <h2>Based on Your Taste</h2>
-          <p>
-            {watchlistMovieIds.length === 0
-              ? "Add movies to your watchlist to personalize this section."
-              : "Pulled from your watchlist genres."}
-          </p>
-        </div>
-        {tasteError && <div className={styles.error}>{tasteError}</div>}
-        {tasteLoading && <div className={styles.loading}>Personalizing...</div>}
-        {!tasteLoading && watchlistMovieIds.length > 0 && (
-          <>
-            {tasteGenres.length > 0 && (
-              <div className={styles.genreRow}>
-                {tasteGenres.map((genre) => (
-                  <span key={genre.id} className={styles.genrePill}>
-                    {genre.name}
-                  </span>
-                ))}
-              </div>
-            )}
-            <div className={styles.grid}>
-              {tasteRecommendations.slice(0, 12).map(renderCard)}
-            </div>
-          </>
-        )}
-      </section>
+        <Shelf
+          title="All-time top rated"
+          description="The crowd favourites"
+          seeAllHref="/movies/top-rated"
+          itemCount={Math.min(topRated.items.length, SHELF_SIZE)}
+          loading={topRated.loading}
+          error={topRated.error}
+          onRetry={topRated.retry}
+        >
+          {renderCards(topRated.items)}
+        </Shelf>
 
-      <MovieDetailSheet
-        movie={selectedItem}
-        open={Boolean(selectedItem)}
-        onClose={() => setSelectedItem(null)}
-      />
+        <aside className={styles.exploreCta}>
+          <div>
+            <h2 className={styles.ctaTitle}>Looking for something specific?</h2>
+            <p className={styles.ctaText}>Search the full catalogue or filter by genre, year and rating.</p>
+          </div>
+          <Link href="/explore" className={buttonClassName("secondary")}>
+            Open Explore
+          </Link>
+        </aside>
+      </div>
+
+      <MovieDetailSheet movie={selectedItem} open={Boolean(selectedItem)} onClose={() => setSelectedItem(null)} />
     </div>
   );
 }

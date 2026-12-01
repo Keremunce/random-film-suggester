@@ -1,109 +1,51 @@
 .page {
-  max-width: 1200px;
+  padding-bottom: var(--space-16);
+}
+
+.heroFallback {
+  max-width: var(--container);
   margin: 0 auto;
-  padding: 2.5rem 1.5rem 4rem;
+  padding: var(--space-12) var(--gutter) 0;
+}
+
+.shelves {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: var(--space-4) var(--gutter) 0;
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
+  gap: var(--space-12);
 }
 
-.header {
+.exploreCta {
   display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  padding: 2rem;
-  border-radius: 24px;
-  background: linear-gradient(135deg, rgba(255, 191, 59, 0.2), rgba(31, 140, 255, 0.1));
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-8) 0 0;
+  border-top: 1px solid var(--border-subtle);
 }
 
-.kicker {
-  text-transform: uppercase;
-  letter-spacing: 0.3em;
-  font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.6);
-  margin-bottom: 0.5rem;
-}
-
-.title {
-  font-size: clamp(2rem, 4vw, 3rem);
-  margin: 0;
-  color: #ffffff;
-}
-
-.subtitle {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.75);
-  max-width: 620px;
-}
-
-.exploreLink {
-  align-self: flex-start;
-  padding: 0.65rem 1.2rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  color: #1b1f30;
+.ctaTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
   font-weight: 600;
-  text-decoration: none;
+  font-variation-settings: "opsz" 36;
 }
 
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+.ctaText {
+  margin-top: var(--space-1);
+  color: var(--text-2);
+  font-size: var(--text-md);
 }
 
-.seeMoreRow {
-  display: flex;
-  justify-content: center;
-}
-
-.sectionHeader h2 {
-  margin: 0;
-  color: #ffffff;
-}
-
-.sectionHeader p {
-  margin: 0.35rem 0 0 0;
-  color: rgba(255, 255, 255, 0.65);
-}
-
-.loading,
-.error {
-  padding: 1rem 0;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 1.25rem;
-}
-
-.genreRow {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.genrePill {
-  padding: 0.35rem 0.8rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.8rem;
-}
-
-@media (min-width: 900px) {
-  .header {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+@media (max-width: 767px) {
+  .shelves {
+    gap: var(--space-10);
   }
-}
 
-@media (min-width: 1100px) {
-  .grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+  .exploreCta {
+    flex-direction: column;
+    align-items: stretch;
   }
 }

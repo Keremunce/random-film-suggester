@@ -1,0 +1,238 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(460px, 68vh, 640px);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: var(--bg-raised);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.backdropImage {
+  z-index: -2;
+  object-fit: cover;
+  object-position: center 25%;
+  animation: art-in 900ms var(--ease-out);
+}
+
+.blurred {
+  filter: blur(28px) saturate(1.2);
+  transform: scale(1.15);
+  opacity: 0.6;
+}
+
+/* Left-to-right and bottom scrims keep the copy readable on any artwork */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    var(--scrim-left),
+    linear-gradient(180deg, rgb(13 12 11 / 0.35) 0%, rgb(13 12 11 / 0) 30%, rgb(13 12 11 / 0) 55%, var(--bg) 100%);
+}
+
+.inner {
+  position: relative;
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: var(--space-16) var(--gutter) var(--space-12);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-10);
+}
+
+.content {
+  max-width: 620px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  animation: fade-up var(--dur-slow) var(--ease-out);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.bulb {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgb(242 179 61 / 0.8);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 600;
+  font-variation-settings: "opsz" 144, "SOFT" 30;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.45);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-md);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.meta > span + span::before {
+  content: "·";
+  margin-right: var(--space-3);
+  color: var(--text-3);
+}
+
+.score {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.score svg {
+  color: var(--accent);
+}
+
+.overview {
+  max-width: 58ch;
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.shuffle {
+  color: var(--text-1);
+}
+
+.spinning {
+  animation: spin 700ms var(--ease-in-out) infinite;
+}
+
+.poster {
+  position: relative;
+  flex-shrink: 0;
+  width: clamp(160px, 16vw, 230px);
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--border), var(--shadow-3);
+  transform: rotate(1.5deg);
+  animation: fade-up var(--dur-slow) var(--ease-out);
+}
+
+.posterImage {
+  object-fit: cover;
+}
+
+.skelTitle {
+  height: clamp(40px, 6vw, 64px);
+  width: 70%;
+  border-radius: var(--radius-sm);
+}
+
+.skelLine {
+  height: 14px;
+  border-radius: var(--radius-xs);
+}
+
+@keyframes art-in {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 900px) {
+  .poster {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .hero {
+    min-height: 0;
+    padding-top: 42vw;
+  }
+
+  .backdropImage {
+    object-position: center top;
+    height: 62vw !important;
+  }
+
+  .blurred {
+    height: 100% !important;
+  }
+
+  .scrim {
+    background: linear-gradient(180deg, rgb(13 12 11 / 0) 0%, rgb(13 12 11 / 0.2) 30%, var(--bg) 62vw);
+  }
+
+  .inner {
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-8);
+  }
+
+  .content {
+    gap: var(--space-3);
+  }
+
+  .actions {
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+  }
+
+  .actions > * {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: var(--space-3);
+  }
+
+  .actions > .shuffle {
+    flex: 0 0 52px;
+  }
+
+  .shuffleLabel {
+    display: none;
+  }
+}
