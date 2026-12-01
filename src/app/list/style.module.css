@@ -40,11 +40,8 @@
   color: var(--text-2);
 }
 
-.dailyEyebrow {
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+.pickLabel {
+  font-weight: 600;
   color: var(--accent);
 }
 
@@ -230,7 +227,6 @@
 
 .grid > li {
   min-width: 0;
-  animation: fade-up var(--dur-slow) var(--ease-out) both;
 }
 
 /* ---- Bulk actions: sticky while a selection exists ---- */

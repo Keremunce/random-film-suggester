@@ -108,7 +108,7 @@ export default function SettingsPage() {
       openModal({
         variant: "error",
         title: "Import failed",
-        description: `${msg}. Choose a JSON backup exported from Matinee.`,
+        description: `${msg}. Choose a JSON backup exported from Media Tracker.`,
         actionLabel: "Try Again",
       });
     }
@@ -196,7 +196,7 @@ export default function SettingsPage() {
             Import
           </h2>
           <p className={styles.sectionText}>
-            Adds titles from a Matinee JSON backup. Titles already in your list are skipped; nothing is removed.
+            Adds titles from a Media Tracker JSON backup. Titles already in your list are skipped; nothing is removed.
           </p>
         </div>
         <input

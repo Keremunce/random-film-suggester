@@ -157,11 +157,9 @@
 }
 
 .ratingLabel {
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--text-3);
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--text-1);
 }
 
 @media (max-width: 767px) {

@@ -32,7 +32,6 @@ export default function SuggestMePage() {
 	return (
 		<div className={styles.page}>
 			<PageHeader
-				eyebrow="Rewatch"
 				title="Suggest a favourite"
 				description="A random pick from the titles you've already watched — for nights when you want something familiar."
 			/>
@@ -40,7 +39,7 @@ export default function SuggestMePage() {
 			{!suggestion ? (
 				<StateMessage
 					title="Nothing watched yet"
-					description="Mark a few titles as watched and Matinee will bring them back around."
+					description="Mark a few titles as watched and they’ll show up here."
 					action={
 						<Link href="/explore" className={buttonClassName("primary")}>
 							Explore films
@@ -59,9 +58,10 @@ export default function SuggestMePage() {
 						/>
 					</div>
 					<div className={styles.info}>
-						<p className={styles.kicker}>{suggestion.type === "movie" ? "Film" : "Series"}</p>
 						<h2 className={styles.title}>{suggestion.title}</h2>
 						<p className={styles.meta}>
+							{suggestion.type === "movie" ? "Film" : "Series"}
+							{" · "}
 							{suggestion.releaseDate ? new Date(suggestion.releaseDate).getFullYear() : "Year unknown"}
 							{suggestion.rating ? ` · you rated it ${suggestion.rating / 2}/5` : ""}
 						</p>

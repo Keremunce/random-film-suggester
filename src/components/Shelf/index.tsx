@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CaretLeft } from "@phosphor-icons/react/dist/csr/CaretLeft";
 import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
@@ -24,6 +24,25 @@ type ShelfProps = {
 /** A titled, horizontally scrolling row of posters with skeleton/error/empty states. */
 export function Shelf({ title, description, seeAllHref, loading, error, onRetry, empty, children, itemCount }: ShelfProps) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: false });
+
+  // Disable the arrows at either end of the row so they never do nothing.
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const update = () =>
+      setEdges({
+        start: track.scrollLeft <= 4,
+        end: track.scrollLeft + track.clientWidth >= track.scrollWidth - 4,
+      });
+    const observer = new ResizeObserver(update);
+    observer.observe(track);
+    track.addEventListener("scroll", update, { passive: true });
+    return () => {
+      observer.disconnect();
+      track.removeEventListener("scroll", update);
+    };
+  }, [itemCount, loading, error]);
   const headingId = `shelf-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 
   const scrollByPage = (direction: 1 | -1) => {
@@ -49,10 +68,10 @@ export function Shelf({ title, description, seeAllHref, loading, error, onRetry,
           )}
           {itemCount > 0 && (
             <div className={styles.arrows}>
-              <button type="button" className={styles.arrow} onClick={() => scrollByPage(-1)} aria-label={`Scroll ${title} left`}>
+              <button type="button" className={styles.arrow} onClick={() => scrollByPage(-1)} disabled={edges.start} aria-label={`Scroll ${title} left`}>
                 <CaretLeft weight="bold" aria-hidden="true" />
               </button>
-              <button type="button" className={styles.arrow} onClick={() => scrollByPage(1)} aria-label={`Scroll ${title} right`}>
+              <button type="button" className={styles.arrow} onClick={() => scrollByPage(1)} disabled={edges.end} aria-label={`Scroll ${title} right`}>
                 <CaretRight weight="bold" aria-hidden="true" />
               </button>
             </div>

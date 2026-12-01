@@ -69,9 +69,19 @@
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 
-.arrow:hover {
+.arrow:hover:not(:disabled) {
   background: var(--hover);
   color: var(--text-1);
+}
+
+.arrow:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.arrow:disabled {
+  color: var(--text-disabled);
+  border-color: var(--border-subtle);
+  cursor: default;
 }
 
 .track {

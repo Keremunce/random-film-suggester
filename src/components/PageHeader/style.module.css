@@ -13,14 +13,6 @@
   min-width: 0;
 }
 
-.eyebrow {
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
 .title {
   font-family: var(--font-display);
   font-size: var(--text-2xl);

@@ -56,23 +56,9 @@
   animation: fade-up var(--dur-slow) var(--ease-out);
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+.pickLabel {
+  font-weight: 600;
   color: var(--accent);
-}
-
-.bulb {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 10px rgb(242 179 61 / 0.8);
 }
 
 .title {

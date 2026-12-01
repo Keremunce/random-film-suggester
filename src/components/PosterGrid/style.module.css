@@ -15,7 +15,6 @@
 
 .item {
   min-width: 0;
-  animation: fade-up var(--dur-slow) var(--ease-out) both;
 }
 
 .skeletonPoster {

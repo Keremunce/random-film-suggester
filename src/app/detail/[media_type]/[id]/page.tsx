@@ -191,11 +191,11 @@ export default function MediaDetailPage() {
           </div>
 
           <div className={styles.heading}>
-            <p className={styles.eyebrow}>{typeLabel}</p>
             <h1 id="title" className={styles.title}>
               {detail.title}
             </h1>
             <p className={styles.meta}>
+              {detail.type === "tv" && <span>Series</span>}
               {year && <span>{year}</span>}
               {runtime && <span>{runtime}</span>}
               {detail.voteAverage ? (

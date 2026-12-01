@@ -17,12 +17,12 @@ const fraunces = Fraunces({
 
 export const metadata: Metadata = {
 	title: {
-		default: "Matinee — find tonight's film",
-		template: "%s · Matinee",
+		default: "Media Tracker",
+		template: "%s · Media Tracker",
 	},
 	description:
-		"Matinee picks your next film, tracks what you've watched and keeps your watchlist in one place.",
-	applicationName: "Matinee",
+		"Your personal movie and TV series tracker",
+	applicationName: "Media Tracker",
 	manifest: "/favicon/site.webmanifest",
 	icons: {
 		icon: [

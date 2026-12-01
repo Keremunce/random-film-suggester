@@ -111,7 +111,7 @@ export function MovieCollectionPage({ title, subtitle, endpoint, errorMessage }:
 
   return (
     <div className={styles.page}>
-      <PageHeader eyebrow="Films" title={title} description={subtitle} />
+      <PageHeader title={title} description={subtitle} />
 
       {error && !hasItems ? (
         <StateMessage
@@ -129,6 +129,7 @@ export function MovieCollectionPage({ title, subtitle, endpoint, errorMessage }:
         <StateMessage title="No films here yet" description="Check back soon." />
       ) : (
         <>
+          <h2 className="visually-hidden">Films</h2>
           <PosterGrid label={title}>
             {collection.items.map((item) => {
               const saved = findLibraryItem(state.items, item);

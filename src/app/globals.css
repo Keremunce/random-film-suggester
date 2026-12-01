@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Matinee design tokens
+   Media Tracker design tokens
    Warm graphite surfaces (a dark auditorium, not pure black) with a single
    marquee-amber accent. Artwork carries the colour; the UI stays quiet.
    ========================================================================== */
@@ -196,6 +196,11 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-feature-settings: "cv11", "ss01";
+}
+
+input,
+textarea {
+  caret-color: var(--accent);
 }
 
 ::selection {

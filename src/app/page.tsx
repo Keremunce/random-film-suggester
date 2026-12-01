@@ -144,7 +144,7 @@ export default function HomePage() {
               description={
                 taste.enabled
                   ? "Add more films to your watchlist and we'll find similar ones."
-                  : "Tap the bookmark on any poster and Matinee will learn what you like."
+                  : "Tap the bookmark on any poster to teach this row what you like."
               }
             />
           }

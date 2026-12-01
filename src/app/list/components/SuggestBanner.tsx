@@ -34,13 +34,12 @@ export function SuggestBanner({ item, locked, note, allowReroll, diceAnimating, 
             />
           </Link>
           <div className={styles.pickText}>
-            <p id="daily-title" className={styles.dailyEyebrow}>
-              Today&rsquo;s pick
-            </p>
-            <h2 className={styles.pickTitle}>
+            <h2 id="daily-title" className={styles.pickTitle}>
               <Link href={`/detail/${item.type}/${item.tmdbId}`}>{item.title}</Link>
             </h2>
             <p className={styles.pickMeta}>
+              <span className={styles.pickLabel}>Today&rsquo;s pick</span>
+              {" · "}
               {item.type === "movie" ? "Film" : "Series"}
               {item.releaseDate ? ` · ${new Date(item.releaseDate).getFullYear()}` : ""}
             </p>
@@ -51,7 +50,7 @@ export function SuggestBanner({ item, locked, note, allowReroll, diceAnimating, 
           <h2 id="daily-title" className={styles.dailyTitle}>
             Can&rsquo;t decide?
           </h2>
-          <p className={styles.dailyCopy}>Matinee picks one unwatched film from your watchlist each day. One reroll allowed.</p>
+          <p className={styles.dailyCopy}>Get one unwatched film from your watchlist each day, with one reroll.</p>
         </div>
       )}
 

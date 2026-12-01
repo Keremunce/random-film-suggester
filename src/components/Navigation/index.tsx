@@ -7,6 +7,7 @@ import type { Icon } from "@phosphor-icons/react";
 import { BookmarksSimple } from "@phosphor-icons/react/dist/csr/BookmarksSimple";
 import { Compass } from "@phosphor-icons/react/dist/csr/Compass";
 import { FilmSlate } from "@phosphor-icons/react/dist/csr/FilmSlate";
+import { FilmStrip } from "@phosphor-icons/react/dist/csr/FilmStrip";
 import { GearSix } from "@phosphor-icons/react/dist/csr/GearSix";
 import styles from "./style.module.css";
 
@@ -35,9 +36,9 @@ export const Navigation: React.FC = () => {
   return (
     <header className={styles.bar}>
       <div className={styles.inner}>
-        <Link href="/" className={styles.wordmark} aria-label="Matinee home">
-          <span className={styles.mark} aria-hidden="true" />
-          Matinee
+        <Link href="/" className={styles.wordmark} aria-label="Media Tracker home">
+          <FilmStrip className={styles.mark} weight="fill" aria-hidden="true" />
+          Media Tracker
         </Link>
 
         <nav aria-label="Primary">

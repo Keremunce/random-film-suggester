@@ -1,6 +1,6 @@
 {
-  "name": "Matinee",
-  "short_name": "Matinee",
+  "name": "random-film-suggester",
+  "short_name": "Tracker",
   "icons": [
     {
       "src": "/favicon/web-app-manifest-192x192.png",

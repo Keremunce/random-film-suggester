@@ -68,14 +68,11 @@ export function TonightsPick({ detail, shownKey, loading, canShuffle, isSaved, o
 
       <div className={styles.inner}>
         <div key={shownKey} className={styles.content}>
-          <p className={styles.eyebrow}>
-            <span className={styles.bulb} aria-hidden="true" />
-            Tonight&rsquo;s pick
-          </p>
           <h1 id="tonights-pick-title" className={styles.title}>
             {detail.title}
           </h1>
           <p className={styles.meta}>
+            <span className={styles.pickLabel}>Tonight&rsquo;s pick</span>
             {detail.type === "tv" && <span>Series</span>}
             {year && <span>{year}</span>}
             {runtime && <span>{runtime}</span>}
