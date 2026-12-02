@@ -49,14 +49,10 @@ const nextConfig: NextConfig = {
 		NEXT_PUBLIC_GIT_COMMIT_SHA: commitSha,
 	},
 	images: {
-		remotePatterns: [
-			{
-				protocol: "https",
-				hostname: "image.tmdb.org",
-				port: "",
-				pathname: "/t/p/**",
-			},
-		],
+		// Posters/backdrops load directly from TMDB's CDN at pre-sized widths
+		// (see src/lib/tmdbImageLoader.ts); Vercel Image Optimization is unused.
+		loader: "custom",
+		loaderFile: "./src/lib/tmdbImageLoader.ts",
 	},
 	reactStrictMode: true,
 	poweredByHeader: false,
