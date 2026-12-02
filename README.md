@@ -58,3 +58,29 @@ Your data stays in your browser.
 
 - Data is stored locally in the browser (single device only).
 - TMDB API key is required for search and new releases.
+
+## 🛡️ Hosting notes
+
+**Images.** Posters, backdrops and cast photos load directly from TMDB's CDN
+(`image.tmdb.org`) at TMDB's pre-rendered widths, chosen per screen size by a
+custom `next/image` loader (`src/lib/tmdbImageLoader.ts`). Vercel Image
+Optimization is not used, so browsing doesn't consume that quota.
+
+**Rate limiting.** `src/proxy.ts` limits each client (by IP) per minute:
+
+| Routes | Limit |
+| --- | --- |
+| `/api/search` | 40 |
+| `/api/media/*` (My List genre filter) | 400 |
+| `/api/movie-genres` (fans out to TMDB) | 30 |
+| all other `/api/*` | 120 |
+
+Over the limit, the API answers `429` with `Retry-After`. TMDB responses are
+also cached server-side (1 h for lists and details, 24 h for genres, 10 min
+for search), so repeated requests rarely reach TMDB.
+
+**Limitation:** the counters are kept in memory by whichever server instance
+handles a request. On Vercel, requests can be spread over several instances
+and instances restart, so the limit is a brake on abuse rather than an exact
+global quota. A strict global limit needs a shared store (e.g. Redis) or the
+hosting platform's firewall rules.

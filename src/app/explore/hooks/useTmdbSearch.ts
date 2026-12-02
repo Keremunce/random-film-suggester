@@ -30,6 +30,10 @@ export function useTmdbSearch(urlQuery: string) {
     const timer = setTimeout(async () => {
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`, { signal: controller.signal });
+        if (res.status === 429) {
+          setResponse({ query: trimmed, results: [], error: "You're searching very quickly. Wait a moment, then try again." });
+          return;
+        }
         if (!res.ok) throw new Error("Search failed");
         const data = (await res.json()) as { results?: SearchResultData[] };
         setResponse({ query: trimmed, results: data.results || [], error: null });
