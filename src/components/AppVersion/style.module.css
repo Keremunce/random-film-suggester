@@ -1,7 +1,7 @@
 .version {
   position: fixed;
-  right: var(--space-3);
-  bottom: var(--space-2);
+  right: calc(var(--space-3) + var(--safe-right));
+  bottom: calc(var(--space-2) + var(--safe-bottom));
   z-index: 1;
   font-size: 0.6875rem;
   color: var(--text-3);

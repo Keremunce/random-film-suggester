@@ -404,8 +404,17 @@
 
   .actions {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    /* minmax(0, …) lets both buttons shrink instead of overflowing the gutter */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-2);
     margin-top: var(--space-2);
+  }
+
+  .actions > * {
+    min-width: 0;
+    overflow: hidden;
+    padding-inline: var(--space-3);
+    font-size: var(--text-md);
   }
 
   .actions > a {
@@ -431,5 +440,14 @@
 
   .castMember {
     flex: 0 0 96px;
+  }
+}
+
+/* Narrow phones: the longest label ("Move to watchlist") must fit in half the row */
+@media (max-width: 400px) {
+  .actions > * {
+    gap: 6px;
+    padding-inline: 10px;
+    font-size: var(--text-sm);
   }
 }

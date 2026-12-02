@@ -38,7 +38,7 @@
   max-height: 92dvh;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   border-bottom: 0;
-  padding-bottom: var(--safe-bottom);
+  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
   animation: drawer-in var(--dur-slow) var(--ease-out);
 }
 

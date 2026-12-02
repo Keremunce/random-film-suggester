@@ -103,7 +103,8 @@
 
   /* Layout */
   --container: 1320px;
-  --gutter: clamp(1rem, 3.2vw, 2.5rem);
+  /* Page gutter, never narrower than a landscape notch / Dynamic Island inset */
+  --gutter: max(clamp(1rem, 3.2vw, 2.5rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --nav-h: 64px;
   --tabbar-h: 64px;
   --safe-top: env(safe-area-inset-top, 0px);
@@ -194,9 +195,6 @@ html {
 
 body {
   min-height: 100dvh;
-  /* landscape notch / Dynamic Island */
-  padding-left: var(--safe-left);
-  padding-right: var(--safe-right);
   font-family: var(--font-sans);
   font-size: var(--text-base);
   line-height: var(--leading-body);
