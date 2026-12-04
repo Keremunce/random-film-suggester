@@ -34,6 +34,37 @@
   color: var(--text-1);
 }
 
+/* Header Back: phones only (desktop keeps the in-page Back button) */
+.back {
+  display: none;
+}
+
+/* Edge-swipe-back indicator (installed app only, see useEdgeSwipeBack) */
+.swipeIndicator {
+  position: fixed;
+  top: 50%;
+  left: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text-1);
+  font-size: 1.125rem;
+  box-shadow: var(--shadow-2);
+  opacity: 0;
+  transform: translate(-48px, -50%);
+  pointer-events: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.swipeIndicator[data-ready="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
 .mark {
   font-size: 1.25rem;
   color: var(--accent);
@@ -94,6 +125,34 @@
 @media (max-width: 767px) {
   .bar {
     height: calc(56px + var(--safe-top));
+  }
+
+  /* Nested pages on phones: Back replaces the wordmark, in the iOS spot */
+  .nested .wordmark {
+    display: none;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    height: 44px;
+    margin-left: calc(var(--space-2) * -1);
+    padding: 0 var(--space-3) 0 var(--space-2);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--accent);
+    font-size: var(--text-base);
+    font-weight: 600;
+  }
+
+  .back:active {
+    background: var(--hover);
+  }
+
+  .back svg {
+    font-size: 1.25rem;
   }
 
   .wordmark {

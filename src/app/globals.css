@@ -376,6 +376,14 @@ img {
 /* ==========================================================================
    App shell
    ========================================================================== */
+
+/* Installed app: keep the tab bar clear of the home indicator even if the
+   bottom inset is reported as 0. Browsers keep their own toolbars. */
+@media (display-mode: standalone) {
+  :root {
+    --safe-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
+  }
+}
 .app-main {
   display: block;
   min-height: calc(100dvh - var(--nav-h));

@@ -23,11 +23,14 @@ export const metadata: Metadata = {
 	description:
 		"Your personal movie and TV series tracker",
 	applicationName: "Media Tracker",
-	// iOS home-screen web app: standalone, translucent status bar over the dark UI.
+	// iOS home-screen web app. An opaque status bar makes iOS place the app
+	// below the status bar / Dynamic Island itself, instead of relying on
+	// env(safe-area-inset-top), which some iOS builds report as 0 in
+	// standalone mode (leaving the header under the island).
 	appleWebApp: {
 		capable: true,
 		title: "Media Tracker",
-		statusBarStyle: "black-translucent",
+		statusBarStyle: "black",
 	},
 	formatDetection: { telephone: false },
 	// Older iOS (< 16.4) only enters standalone mode with the legacy Apple tag.
