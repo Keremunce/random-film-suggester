@@ -116,7 +116,6 @@ function ExplorePageContent() {
         hasMore={discover.page < discover.totalPages}
         hasFilters={activeCount > 0}
         findExisting={findExisting}
-        onOpen={(item) => router.push(`/detail/${item.type}/${item.tmdbId}`)}
         onToggleWatchlist={(item) => run(planWatchlistToggle(findExisting(item), item))}
         onMarkWatched={(item) => run(planMarkWatched(findExisting(item), item))}
         onLoadMore={discover.loadMore}

@@ -345,7 +345,6 @@ export default function MediaDetailPage() {
                 item={item}
                 isSaved={saved?.status === "watchlist"}
                 isWatched={saved?.status === "watched"}
-                onOpen={() => router.push(`/detail/${item.type}/${item.tmdbId}`)}
                 onWatchlistAction={() => run(planWatchlistToggle(saved, item))}
               />
             );

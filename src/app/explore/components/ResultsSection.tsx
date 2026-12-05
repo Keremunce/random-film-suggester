@@ -14,7 +14,6 @@ type Props = {
   hasMore: boolean;
   hasFilters: boolean;
   findExisting: (item: MovieItem) => MediaItem | undefined;
-  onOpen: (item: MovieItem) => void;
   onToggleWatchlist: (item: MovieItem) => void;
   onMarkWatched: (item: MovieItem) => void;
   onLoadMore: () => void;
@@ -30,7 +29,6 @@ export function ResultsSection({
   hasMore,
   hasFilters,
   findExisting,
-  onOpen,
   onToggleWatchlist,
   onMarkWatched,
   onLoadMore,
@@ -87,7 +85,6 @@ export function ResultsSection({
                   item={item}
                   isSaved={existing?.status === "watchlist"}
                   isWatched={existing?.status === "watched"}
-                  onOpen={() => onOpen(item)}
                   onWatchlistAction={() => onToggleWatchlist(item)}
                   onMarkWatched={() => onMarkWatched(item)}
                 />

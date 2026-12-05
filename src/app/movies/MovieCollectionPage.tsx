@@ -1,7 +1,6 @@
 "use client";
 
 import { useContext, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { MovieContext } from "@/app/context/MovieContext";
 import { DiscoveryCard } from "@/components/DiscoveryCard";
 import { showToast } from "@/utils/showToast";
@@ -64,7 +63,6 @@ export function MovieCollectionPage({ title, subtitle, endpoint, errorMessage }:
   const context = useContext(MovieContext);
   if (!context) throw new Error("MovieContext not found");
   const { state, dispatch } = context;
-  const router = useRouter();
 
   const [collection, setCollection] = useState<Collection>({ items: [], page: 0, totalPages: null });
   const [loading, setLoading] = useState(true);
@@ -139,7 +137,6 @@ export function MovieCollectionPage({ title, subtitle, endpoint, errorMessage }:
                   item={item}
                   isSaved={saved?.status === "watchlist"}
                   isWatched={saved?.status === "watched"}
-                  onOpen={() => router.push(`/detail/movie/${item.tmdbId}`)}
                   onWatchlistAction={() => handleSave(item)}
                 />
               );
