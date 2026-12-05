@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  /* sits under the translucent iOS status bar in standalone mode */
+  /* --safe-top keeps the bar clear of the notch / Dynamic Island */
   height: calc(var(--nav-h) + var(--safe-top));
   padding-top: var(--safe-top);
   background: rgb(13 12 11 / 0.82);
@@ -125,6 +125,12 @@
 @media (max-width: 767px) {
   .bar {
     height: calc(56px + var(--safe-top));
+    /* No blur here: in Safari a backdrop-filter makes the header the containing
+       block for the fixed tab bar below, which then renders under the header
+       instead of at the bottom of the screen. */
+    background: rgb(13 12 11 / 0.97);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   /* Nested pages on phones: Back replaces the wordmark, in the iOS spot */

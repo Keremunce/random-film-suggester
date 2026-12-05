@@ -1,5 +1,6 @@
 "use client";
 
+import { AppVersion } from "@/components/AppVersion";
 import React, { useContext, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DownloadSimple } from "@phosphor-icons/react/dist/csr/DownloadSimple";
@@ -235,6 +236,8 @@ export default function SettingsPage() {
           Clear all data
         </Button>
       </section>
+
+      <AppVersion inline />
 
       <StatusModal
         open={confirmClear}

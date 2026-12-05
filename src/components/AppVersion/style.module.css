@@ -9,8 +9,22 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Settings footer: phones only (desktop has the corner badge) */
+.inline {
+  display: none;
+  padding-top: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--text-3);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 767px) {
   .version {
     display: none;
+  }
+
+  .inline {
+    display: block;
   }
 }
